@@ -57,7 +57,7 @@ Reading history is temporary and limited to the current visit. Export readings y
 
 ## Visual identity
 
-A dark, antique-inspired interface with gold accents and ornamental artwork, designed to keep the cards themselves at the centre of the experience.
+A Victorian Gothic-inspired visual identity, drawing on vintage occult typography, antique poster design and memento mori symbolism. Deep plum and burgundy, aged gold, ornamental skulls, roses and interlaced motifs frame the reading experience. The theatrical typography and decorative composition are intentional elements of the project's art direction, not simply a dark-mode theme.
 
 Card illustrations are by Pamela Colman Smith, from the historical Rider–Waite–Smith deck (1909–1910), sourced through [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)). Selecting a card image opens its original scan. Image availability depends on the external artwork host.
 
