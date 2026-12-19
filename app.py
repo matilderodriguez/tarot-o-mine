@@ -114,6 +114,8 @@ def export_session(s):
 
 # Streamlit interface
 import streamlit as st
+from ai_ui import render_ai
+from golden_dawn import CORRESPONDENCES
 st.set_page_config(page_title='Tarot o’ Mine',page_icon='✦',layout='centered')
 from pathlib import Path
 import base64
@@ -169,11 +171,13 @@ def tile(card, role):
     orientation = 'Reversed' if reverse else 'Upright'
     rotation = ' reversed' if reverse else ''
     note = escape(card.get('question', ''))
+    golden_title = escape(CORRESPONDENCES[card['card']]['Golden Dawn'])
     # A tap opens the original scan; the preview itself respects orientation.
     return (f'<div class="tarot-tile"><div class="tarot-role">{escape(role)}</div>'
             f'<a href="{url}" target="_blank" rel="noopener noreferrer" title="Open full-size artwork">'
             f'<img class="tarot-face{rotation}" src="{url}" alt="{title}" loading="lazy" referrerpolicy="no-referrer"></a>'
             f'<div class="tarot-title">{title}</div><div class="tarot-note">{orientation}</div>'
+            f'<div class="tarot-note">{golden_title}</div>'
             f'<div class="tarot-note">{note}</div></div>')
 
 def show_group(card, pos):
@@ -313,13 +317,14 @@ else:
                 if st.form_submit_button('Add question'): action(add_question,s,question,count,parent)
 if s is not None and s['selected_pile'] is not None:
     st.divider()
-    if s.get('mode') != 'quick' and not s['closed']:
+    if not s['closed']:
         with st.expander('Add a question or topic (optional)'):
             with st.form(f"topic_{s['id']}"):
                 topic = st.text_input('Your question', value=s['questions'][0]['question'])
                 if st.form_submit_button('Save topic'):
                     s['questions'][0]['question'] = topic.strip()
                     st.rerun()
+    render_ai(s)
     data=json.dumps(export_session(s),indent=2,ensure_ascii=False)
     st.download_button('Download session JSON',data,file_name=f"tarot_{s['id'][:8]}.json",mime='application/json',use_container_width=True)
     with st.expander('Copy session for ChatGPT'):
@@ -337,3 +342,4 @@ if st.session_state.history:
 st.caption('Python secrets · Fisher–Yates · No AI in card selection. Readings are symbolic. Session history is temporary; export before leaving.')
 
 st.caption("Card artwork: Pamela Colman Smith, Rider–Waite–Smith (1909–1910), [Wikimedia Commons · historical scans](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)). Tap a card to view its original scan.")
+
