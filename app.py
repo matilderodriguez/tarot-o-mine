@@ -168,7 +168,7 @@ def tile(card, role):
     title = escape(card['card'])
     url = escape(artwork_url(card['card']), quote=True)
     reverse = card['orientation'] == 'Reversed'
-    orientation = 'Reversed' if reverse else 'Upright'
+    orientation_note = '<div class="tarot-note">Reversed</div>' if reverse else ''
     rotation = ' reversed' if reverse else ''
     note = escape(card.get('question', ''))
     golden_title = escape(CORRESPONDENCES[card['card']]['Golden Dawn'])
@@ -176,7 +176,7 @@ def tile(card, role):
     return (f'<div class="tarot-tile"><div class="tarot-role">{escape(role)}</div>'
             f'<a href="{url}" target="_blank" rel="noopener noreferrer" title="Open full-size artwork">'
             f'<img class="tarot-face{rotation}" src="{url}" alt="{title}" loading="lazy" referrerpolicy="no-referrer"></a>'
-            f'<div class="tarot-title">{title}</div><div class="tarot-note">{orientation}</div>'
+            f'<div class="tarot-title">{title}</div>{orientation_note}'
             f'<div class="tarot-note">{golden_title}</div>'
             f'<div class="tarot-note">{note}</div></div>')
 
@@ -236,10 +236,9 @@ if s is None:
     question=st.text_area('Your question (optional)',placeholder='What would you like to explore?')
     kind=st.radio('Deck',list(DECKS),horizontal=True)
     count=st.slider('Main cards',1,min(10,len(DECKS[kind])//3),3)
-    rev=st.checkbox('Include reversed cards')
     mode=st.radio('Pile selection',['Random','Manual'],horizontal=True)
     if st.button('Shuffle & Cut',type='primary',use_container_width=True):
-        try: st.session_state.reading=new_session(question,kind,count,rev,mode=='Random')
+        try: st.session_state.reading=new_session(question,kind,count,False,mode=='Random')
         except ValueError as e: st.error(str(e))
         else: st.rerun()
 elif s['selected_pile'] is None:
