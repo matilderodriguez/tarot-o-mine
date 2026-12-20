@@ -61,7 +61,9 @@ def verify_guide(page, output):
     guide = page.get_by_role('dialog', name='User Guide')
     expect(guide).to_be_visible()
     guide.get_by_text('Español', exact=True).click()
-    expect(guide).to_contain_text('Se abre la misma tirada con todas las cartas reveladas.')
+    expect(guide).to_contain_text('Inicio y tiradas rápidas')
+    expect(guide).to_contain_text('Preguntas de seguimiento')
+    expect(guide).to_contain_text('Hermathena e interpretación')
     page.screenshot(path=output / '17-user-guide-390.png', animations='disabled')
     guide.get_by_role('button', name='Cerrar guía').click()
     expect(guide).to_have_count(0)
@@ -149,7 +151,8 @@ def verify_mobile(context, url, output):
     off_origin = []
     errors = []
     page.on('request', lambda request: off_origin.append(request.url)
-            if not request.url.startswith((url, 'data:', 'blob:')) else None)
+            if not request.url.startswith((url, 'data:', 'blob:',
+                'https://raw.githubusercontent.com/matilderodriguez/tarot-o-mine/374b0a1d047b2585a7259e98340ae7fcfc174310/static/cards/')) else None)
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(url)
     expect(button(page, "Major Arcana · 3+3")).to_be_visible()
@@ -181,6 +184,13 @@ def verify_mobile(context, url, output):
             assert all(name in text for name in page.locator('.aperture img').evaluate_all(
                 'imgs => imgs.map(img => img.alt)'))
             capture(page, output, '03-illustrated-3-plus-3-390')
+            for _ in range(3):
+                view(page, 'Text')
+                expect(terminal).to_have_text(text)
+                view(page, 'Cards')
+                expect(page.locator('.aperture img')).to_have_count(6)
+                for img in page.locator('.aperture img').all():
+                    img.evaluate('img => img.decode()')
             view(page, 'Text')
             expect(terminal).to_have_text(text)
             button(page, 'Copy reading').click()
