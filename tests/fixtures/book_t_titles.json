@@ -1,0 +1,356 @@
+{
+  "source": "https://tarot.recursive.eco/pages/book-t.html",
+  "edition": "The Equinox I(8), pp. 143–210, transcribed by Recursive Tarot",
+  "cards": {
+    "Ace of Wands": {
+      "book_t_title": "THE ROOT OF THE POWERS OF FIRE"
+    },
+    "Ace of Cups": {
+      "book_t_title": "THE ROOT OF THE POWERS OF THE WATERS"
+    },
+    "Ace of Swords": {
+      "book_t_title": "THE ROOT OF THE POWERS OF THE AIR"
+    },
+    "Ace of Pentacles": {
+      "book_t_title": "THE ROOT OF THE POWERS OF THE EARTH"
+    },
+    "Knight of Wands": {
+      "book_t_title": "THE LORD OF THE FLAME AND THE LIGHTNING; THE KING OF THE SPIRITS OF FIRE"
+    },
+    "Queen of Wands": {
+      "book_t_title": "THE QUEEN OF THE THRONES OF FLAME"
+    },
+    "King of Wands": {
+      "book_t_title": "THE PRINCE OF THE CHARIOT OF FIRE"
+    },
+    "Page of Wands": {
+      "book_t_title": "THE PRINCESS OF THE SHINING FLAME; THE ROSE OF THE PALACE OF FIRE"
+    },
+    "Knight of Cups": {
+      "book_t_title": "THE LORD OF THE WAVES AND THE WATERS; THE KING OF THE HOSTS OF THE SEA"
+    },
+    "Queen of Cups": {
+      "book_t_title": "THE QUEEN OF THE THRONES OF THE WATERS"
+    },
+    "King of Cups": {
+      "book_t_title": "THE PRINCE OF THE CHARIOT OF THE WATERS"
+    },
+    "Page of Cups": {
+      "book_t_title": "THE PRINCESS OF THE WATERS; THE LOTUS OF THE PALACE OF THE FLOODS"
+    },
+    "Knight of Swords": {
+      "book_t_title": "THE LORD OF THE WINDS AND THE BREEZES: THE KING OF THE SPIRITS OF AIR"
+    },
+    "Queen of Swords": {
+      "book_t_title": "THE QUEEN OF THE THRONES OF AIR"
+    },
+    "King of Swords": {
+      "book_t_title": "THE PRINCE OF THE CHARIOT OF THE WINDS"
+    },
+    "Page of Swords": {
+      "book_t_title": "THE PRINCESS OF THE RUSHING WINDS: THE LOTUS OF THE PALACE OF AIR"
+    },
+    "Knight of Pentacles": {
+      "book_t_title": "THE LORD OF THE WIDE AND FERTILE LAND; THE KING OF THE SPIRITS OF EARTH"
+    },
+    "Queen of Pentacles": {
+      "book_t_title": "THE QUEEN OF THE THRONES OF EARTH"
+    },
+    "King of Pentacles": {
+      "book_t_title": "THE PRINCE OF THE CHARIOT OF EARTH"
+    },
+    "Page of Pentacles": {
+      "book_t_title": "PRINCESS OF THE ECHOING HILLS: ROSE OF THE PALACE OF EARTH"
+    },
+    "5 of Wands": {
+      "book_t_title": "The Lord of Strife",
+      "planet": "Saturn",
+      "sign": "Leo"
+    },
+    "6 of Wands": {
+      "book_t_title": "The Lord of Victory",
+      "planet": "Jupiter",
+      "sign": "Leo"
+    },
+    "7 of Wands": {
+      "book_t_title": "The Lord of Valour",
+      "planet": "Mars",
+      "sign": "Leo"
+    },
+    "8 of Pentacles": {
+      "book_t_title": "The Lord of Prudence",
+      "planet": "Sun",
+      "sign": "Virgo"
+    },
+    "9 of Pentacles": {
+      "book_t_title": "The Lord of Material Gain",
+      "planet": "Venus",
+      "sign": "Virgo"
+    },
+    "10 of Pentacles": {
+      "book_t_title": "The Lord of Wealth",
+      "planet": "Mercury",
+      "sign": "Virgo"
+    },
+    "2 of Swords": {
+      "book_t_title": "The Lord of Peace Restored",
+      "planet": "Moon",
+      "sign": "Libra"
+    },
+    "3 of Swords": {
+      "book_t_title": "The Lord of Sorrow",
+      "planet": "Saturn",
+      "sign": "Libra"
+    },
+    "4 of Swords": {
+      "book_t_title": "The Lord of Rest from Strife",
+      "planet": "Jupiter",
+      "sign": "Libra"
+    },
+    "5 of Cups": {
+      "book_t_title": "The Lord of Loss in Pleasure",
+      "planet": "Mars",
+      "sign": "Scorpio"
+    },
+    "6 of Cups": {
+      "book_t_title": "The Lord of Pleasure",
+      "planet": "Sun",
+      "sign": "Scorpio"
+    },
+    "7 of Cups": {
+      "book_t_title": "The Lord of Illusionary Success",
+      "planet": "Venus",
+      "sign": "Scorpio"
+    },
+    "8 of Wands": {
+      "book_t_title": "The Lord of Swiftness",
+      "planet": "Mercury",
+      "sign": "Sagittarius"
+    },
+    "9 of Wands": {
+      "book_t_title": "The Lord of Great Strength",
+      "planet": "Moon",
+      "sign": "Sagittarius"
+    },
+    "10 of Wands": {
+      "book_t_title": "The Lord of Oppression",
+      "planet": "Saturn",
+      "sign": "Sagittarius"
+    },
+    "2 of Pentacles": {
+      "book_t_title": "The Lord of Harmonious Change",
+      "planet": "Jupiter",
+      "sign": "Capricorn"
+    },
+    "3 of Pentacles": {
+      "book_t_title": "The Lord of Material Works",
+      "planet": "Mars",
+      "sign": "Capricorn"
+    },
+    "4 of Pentacles": {
+      "book_t_title": "The Lord of Earthly Power",
+      "planet": "Sun",
+      "sign": "Capricorn"
+    },
+    "5 of Swords": {
+      "book_t_title": "The Lord of Defeat",
+      "planet": "Venus",
+      "sign": "Aquarius"
+    },
+    "6 of Swords": {
+      "book_t_title": "The Lord of Earned Success",
+      "planet": "Mercury",
+      "sign": "Aquarius"
+    },
+    "7 of Swords": {
+      "book_t_title": "The Lord of Unstable Effort",
+      "planet": "Moon",
+      "sign": "Aquarius"
+    },
+    "8 of Cups": {
+      "book_t_title": "The Lord of Abandoned Success",
+      "planet": "Saturn",
+      "sign": "Pisces"
+    },
+    "9 of Cups": {
+      "book_t_title": "The Lord of Material Happiness",
+      "planet": "Jupiter",
+      "sign": "Pisces"
+    },
+    "10 of Cups": {
+      "book_t_title": "The Lord of Perfected Success",
+      "planet": "Mars",
+      "sign": "Pisces"
+    },
+    "2 of Wands": {
+      "book_t_title": "The Lord of Dominion",
+      "planet": "Mars",
+      "sign": "Aries"
+    },
+    "3 of Wands": {
+      "book_t_title": "The Lord of Established Strength",
+      "planet": "Sun",
+      "sign": "Aries"
+    },
+    "4 of Wands": {
+      "book_t_title": "The Lord of Perfected Work",
+      "planet": "Venus",
+      "sign": "Aries"
+    },
+    "5 of Pentacles": {
+      "book_t_title": "The Lord of Material Trouble",
+      "planet": "Mercury",
+      "sign": "Taurus"
+    },
+    "6 of Pentacles": {
+      "book_t_title": "The Lord of Material Success",
+      "planet": "Moon",
+      "sign": "Taurus"
+    },
+    "7 of Pentacles": {
+      "book_t_title": "The Lord of Success Unfulfilled",
+      "planet": "Saturn",
+      "sign": "Taurus"
+    },
+    "8 of Swords": {
+      "book_t_title": "The Lord of Shortened Force",
+      "planet": "Jupiter",
+      "sign": "Gemini"
+    },
+    "9 of Swords": {
+      "book_t_title": "The Lord of Despair and Cruelty",
+      "planet": "Mars",
+      "sign": "Gemini"
+    },
+    "10 of Swords": {
+      "book_t_title": "The Lord of Ruin",
+      "planet": "Sun",
+      "sign": "Gemini"
+    },
+    "2 of Cups": {
+      "book_t_title": "The Lord of Love",
+      "planet": "Venus",
+      "sign": "Cancer"
+    },
+    "3 of Cups": {
+      "book_t_title": "The Lord of Abundance",
+      "planet": "Mercury",
+      "sign": "Cancer"
+    },
+    "4 of Cups": {
+      "book_t_title": "The Lord of Blended Pleasure",
+      "planet": "Moon",
+      "sign": "Cancer"
+    },
+    "The Fool": {
+      "book_t_title": "The Spirit of Αἰθήρ",
+      "printed_key": "0. The Foolish Man",
+      "hebrew": "א"
+    },
+    "The Magician": {
+      "book_t_title": "The Magus of Power",
+      "printed_key": "1. The Magician",
+      "hebrew": "ב"
+    },
+    "The High Priestess": {
+      "book_t_title": "The Priestess of the Silver Star",
+      "printed_key": "2. The High Priestess",
+      "hebrew": "ג"
+    },
+    "The Empress": {
+      "book_t_title": "The Daughter of the Mighty Ones",
+      "printed_key": "3. The Empress",
+      "hebrew": "ד"
+    },
+    "The Emperor": {
+      "book_t_title": "Son of the Morning, chief among the Mighty",
+      "printed_key": "4. The Emperor",
+      "hebrew": "ה"
+    },
+    "The Hierophant": {
+      "book_t_title": "The Magus of the Eternal",
+      "printed_key": "5. The Hierophant",
+      "hebrew": "ו"
+    },
+    "The Lovers": {
+      "book_t_title": "The Children of the Voice; the Oracles of the Mighty Gods",
+      "printed_key": "6. The Lovers",
+      "hebrew": "ז"
+    },
+    "The Chariot": {
+      "book_t_title": "The Child of the Powers of the Waters; the Lord of the Triumph of Light",
+      "printed_key": "7. The Chariot",
+      "hebrew": "ח"
+    },
+    "Strength": {
+      "book_t_title": "The Daughter of the Flaming Sword",
+      "printed_key": "11. Fortitude",
+      "hebrew": "ט"
+    },
+    "The Hermit": {
+      "book_t_title": "The Magus of the Voice of Power,the Prophet of the Eternal",
+      "printed_key": "9. The Hermit",
+      "hebrew": "י"
+    },
+    "Wheel of Fortune": {
+      "book_t_title": "The Lord of the Forces of Life",
+      "printed_key": "10. The Wheel of Fate",
+      "hebrew": "כ"
+    },
+    "Justice": {
+      "book_t_title": "The Daughter of the Lords of Truth: the Ruler of the Balance",
+      "printed_key": "8. Justice",
+      "hebrew": "ל"
+    },
+    "The Hanged Man": {
+      "book_t_title": "The Spirit of the Mighty Waters",
+      "printed_key": "12. The Hanged",
+      "hebrew": "מ"
+    },
+    "Death": {
+      "book_t_title": "The Child of the Great Transformers: the Lord of the Gates of Death",
+      "printed_key": "13. Death",
+      "hebrew": "נ"
+    },
+    "Temperance": {
+      "book_t_title": "The Daughter of the Reconcilers: the Bringer-Forth of life",
+      "printed_key": "14. Temperance",
+      "hebrew": "ס"
+    },
+    "The Devil": {
+      "book_t_title": "The Lord of the Gates of Matter: the Child of the Forces of Time",
+      "printed_key": "15. The Devil",
+      "hebrew": "ע"
+    },
+    "The Tower": {
+      "book_t_title": "The Lord of the Hosts of the Mighty",
+      "printed_key": "16. The Blasted Tower",
+      "hebrew": "פ"
+    },
+    "The Star": {
+      "book_t_title": "The Daughter of the Firmament, the dweller between the Waters",
+      "printed_key": "17. The Star",
+      "hebrew": "צ"
+    },
+    "The Moon": {
+      "book_t_title": "The Ruler of Flux and Reflux: the Child of the Sons of the Mighty",
+      "printed_key": "18. The Moon",
+      "hebrew": "ק"
+    },
+    "The Sun": {
+      "book_t_title": "The Lord of the Fire of the World",
+      "printed_key": "19. The Sun",
+      "hebrew": "ר"
+    },
+    "Judgement": {
+      "book_t_title": "The Spirit of the Primal Fire",
+      "printed_key": "20. The Judgement",
+      "hebrew": "ש"
+    },
+    "The World": {
+      "book_t_title": "The Great One of the Night of Time",
+      "printed_key": "21. The Universe",
+      "hebrew": "ת"
+    }
+  }
+}

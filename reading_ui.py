@@ -1,0 +1,96 @@
+"""Presentation shared by the reading and manual interpretation screens."""
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+import streamlit as st
+
+from card_art import CARD_FILES
+from golden_dawn import CORRESPONDENCES
+
+COPY_SCRIPT = """
+<script>
+(() => {
+if (window.tarotCopyReady) return;
+window.tarotCopyReady = true;
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('.copy-control button');
+    if (!button) return;
+    const box = button.closest('.copy-control');
+    const status = box.querySelector('[role=status]');
+    const fallback = box.querySelector('details');
+    const field = box.querySelector('textarea');
+    try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = 'Copied.';
+    } catch {
+        fallback.classList.add('is-visible');
+        fallback.open = true;
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        status.textContent = 'Use your device’s Copy command on the selected text.';
+    }
+});
+})();
+</script>
+"""
+
+
+def copy_control(label, value, primary=False):
+    style = ' copy-primary' if primary else ''
+    st.html(
+        f'<div class="copy-control{style}"><button type="button">{escape(label)}<span aria-hidden="true" class="copy-icon">⧉</span></button>'
+        '<span role="status" aria-live="polite"></span>'
+        '<details class="copy-fallback"><summary>Copy manually</summary>'
+        f'<textarea readonly aria-label="{escape(label)} text">\n{escape(value)}</textarea>'
+        '</details></div>',
+    )
+
+
+def image(card, eager=False):
+    title = escape(card['card'])
+    filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp')
+    return (f'<img src="./app/static/cards/{filename}" alt="{title}" '
+            f'loading="{"eager" if eager else "lazy"}" decoding="async">')
+
+
+def card_group(card, position, total):
+    entries = [(card, 'Main'), *[(cl, 'Clarifier' if len(card['clarifiers']) == 1
+                                 else f'Clarifier {i}')
+                                for i, cl in enumerate(card['clarifiers'], 1)]]
+    rows = []
+    for start in range(0, len(entries), 2):
+        pair = entries[start:start + 2]
+        faces = ''.join(f'<div class="aperture">{image(c, eager=position == 1 and start == 0)}</div>'
+                        for c, _ in pair)
+        captions = ''
+        for c, role in pair:
+            title = escape(c['card'])
+            book_t = escape(CORRESPONDENCES[c['card']]['Golden Dawn'])
+            note = f'<div class="clarifier-question">{escape(c["question"])}</div>' if c.get('question') else ''
+            captions += (f'<div class="card-caption"><span>{role}</span><b>{title}</b>'
+                         f'<small><abbr title="Golden Dawn Book T">Book T</abbr> · {book_t}</small>{note}</div>')
+        rows.append(f'<div class="mount-row"><div class="apertures">{faces}</div>'
+                    f'<div class="caption-rail">{captions}</div></div>')
+    screws = ''.join('<i aria-hidden="true"></i>' for _ in range(4))
+    st.html(f'<section class="mounted-group" aria-label="Main card {position} of {total}">'
+            f'<div class="position">{position:02} / {total:02}</div>'
+            f'<div class="carrier">{screws}{"".join(rows)}</div></section>')
+
+
+def terminal_lines(session, spread):
+    lines = [f'> Selected pile: {session["selected_pile"]}']
+    if spread['question']:
+        lines.append(f'> {spread["question"]}')
+    if spread['parent']:
+        lines.append(f'> Follow-up to spread {spread["parent"]}')
+    lines.append('')
+    for pos, card in enumerate(spread['cards'], 1):
+        clarifiers = ' / '.join(cl['card'] + (f' ({cl["question"]})' if cl.get('question') else '')
+                                for cl in card['clarifiers'])
+        lines.append(f'{pos:02}  {card["card"]}' + (f'  /  {clarifiers}' if clarifiers else ''))
+    left = spread['count'] - len(spread['cards'])
+    if left:
+        lines.append(f'\n> {left} main {"card" if left == 1 else "cards"} pending')
+    return '\n'.join(lines)

@@ -1,69 +1,52 @@
-"""Streamlit UI for the independent, optional interpretation feature."""
-import hmac
+"""Hermathena’s manual interpretation workflow."""
+from html import escape
+
 import streamlit as st
-from ai_reading import project_reading, as_prompt, fingerprint, generate_reading
 
-MAX_CALLS_PER_VISIT = 8
-
-
-def configuration():
-    try:
-        cfg = st.secrets.get('tarot_ai', {})
-        key = str(cfg.get('api_key', '')).strip()
-        model = str(cfg.get('model', '')).strip()
-        code = str(cfg.get('access_code', ''))
-    except (FileNotFoundError, KeyError):
-        return None
-    if key and model and len(code) >= 24:
-        return key, model, code
-    return None
+from ai_reading import as_prompt, comparison_prompt, project_reading
+from reading_ui import copy_control, image
 
 
 def render_ai(session):
-    if not any(q['cards'] for q in session['questions']):
+    st.html('<div class="hermathena-brand"><h1>Hermathena</h1>'
+            '<span>Symbolic<br>Inteliggenx</span></div>')
+    language = st.radio('Interpretation language', ['English', 'Spanish'],
+                        horizontal=True, key='tarot_ai_language')
+    payload = project_reading(session, language)
+    if not payload['spreads']:
         return
-    with st.container(border=True):
-        st.subheader('AI interpretation', anchor=False)
-        language = st.radio('Reading language', ['Spanish', 'English'],
-                            horizontal=True, key='tarot_ai_language')
-        if any(len(q['cards']) < q['count'] for q in session['questions']):
-            st.caption('Only the revealed cards will be interpreted. Unrevealed cards are never sent.')
-        payload = project_reading(session, language)
-        prompt = as_prompt(payload)
-        fp = fingerprint(payload)
-        cache = st.session_state.setdefault('tarot_ai_results', {})
-        st.caption('Interpretation is optional. Your cards never change.')
-        cfg = configuration()
-        if cfg is None:
-            st.caption('Integrated AI is not configured. You can still use the ChatGPT option below.')
+    first = payload['spreads'][0]['cards'][0]
+    pair = [first, *first['clarifiers'][:1]]
+    names = '<br>/ <br>'.join(escape(card['card']) for card in pair)
+    st.html('<div class="hermathena-pair">' + ''.join(image(card, eager=True) for card in pair)
+            + f'<p>{names}</p></div>')
+    st.html('<div class="hermathena-intro"><h2>Read the revealed spread</h2>'
+            '<p>Copy the prompt, then open ChatGPT and paste it into a new conversation.</p></div>')
+    with st.expander('Symbolic foundations · Book T'):
+        for spread in payload['spreads']:
+            for main in spread['cards']:
+                for card in [main, *main['clarifiers']]:
+                    st.text(f'{card["card"]} · Book T\n{card["golden_dawn"]["Golden Dawn"]}')
+        st.markdown('[Book T source and correspondence notes](https://tarot.recursive.eco/pages/book-t.html)')
+    prompt = as_prompt(payload)
+    copy_control('Copy for ChatGPT', prompt, primary=True)
+    st.link_button('Open ChatGPT', 'https://chatgpt.com/', width='stretch')
+    with st.expander('Compare with additional context'):
+        snapshot = st.session_state.get('context_snapshot')
+        if not snapshot or snapshot['session_id'] != session['id']:
+            st.caption('Save the original ChatGPT response for this visit before adding context.')
+            with st.form('save_original'):
+                original = st.text_area('Original ChatGPT response')
+                if st.form_submit_button('Save original'):
+                    if original.strip():
+                        st.session_state.context_snapshot = dict(
+                            session_id=session['id'], original=original,
+                            prompt=prompt, language=language)
+                        st.rerun()
+                    st.error('Paste the original response first.')
         else:
-            api_key, model, code = cfg
-            with st.form('tarot_ai_request', clear_on_submit=True):
-                access_code = st.text_input('Private reading access code', type='password')
-                st.caption('A request sends the revealed cards and question to OpenAI and may incur API charges.')
-                submitted = st.form_submit_button('Interpret this spread', type='primary',
-                                                   use_container_width=True)
-            if submitted:
-                if not hmac.compare_digest(access_code.encode(), code.encode()):
-                    st.error('Access denied.')
-                elif fp in cache:
-                    st.info('The current reading is already available below.')
-                elif st.session_state.get('tarot_ai_calls', 0) >= MAX_CALLS_PER_VISIT:
-                    st.warning('Reading limit reached for this visit.')
-                else:
-                    # Count attempts before calling; never retry automatically.
-                    st.session_state['tarot_ai_calls'] = st.session_state.get('tarot_ai_calls', 0) + 1
-                    with st.spinner('Interpreting the revealed spread…'):
-                        try:
-                            cache[fp] = generate_reading(payload, api_key, model)
-                        except Exception:
-                            st.error('Interpretation unavailable. Check your API configuration or try again later. Your cards have not changed.')
-        if fp in cache:
-            st.markdown(cache[fp])
-            st.download_button('Download interpretation', cache[fp],
-                               file_name='tarot_interpretation.md', mime='text/markdown',
-                               key=f'tarot_ai_download_{fp}')
-        with st.expander('Read with ChatGPT instead'):
-            st.caption('Copy the complete prompt, then open ChatGPT and paste it. No API key required for this option.')
-            st.code(prompt, language=None)
-            st.link_button('Open ChatGPT', 'https://chatgpt.com/', use_container_width=True)
+            st.caption('The original response and its prompt are saved for this active reading.')
+            st.text(snapshot['original'])
+            context = st.text_area('Additional context')
+            if context.strip():
+                copy_control('Copy comparison prompt', comparison_prompt(snapshot, context))

@@ -27,7 +27,7 @@ A one-tap spread with no question required. Each reading starts with a fresh dec
 ### Interactive Reading
 
 - Choose the full 78-card deck, 22 Major Arcana or 56 Minor Arcana.
-- Set a question or leave it open; select the number of main cards and whether to include reversals.
+- Set a question or leave it open; select the number of upright main cards.
 - Shuffle and cut the deck into three piles, choosing one manually or at random.
 - Reveal cards individually or together.
 - Add multiple clarifiers, with optional questions attached to each.
@@ -43,7 +43,7 @@ The selection engine uses Python's `secrets` module as its source of cryptograph
 Select deck → Fisher–Yates shuffle → Three-pile cut → Select pile → Reveal
 ```
 
-Quick Reading additionally reshuffles the selected pile before drawing. Interactive readings retain the remaining pile order. Cards are drawn without replacement, so a card cannot recur within the same reading session. When reversals are enabled, orientation is selected randomly at the time of drawing.
+Quick Reading additionally reshuffles the selected pile before drawing. Interactive readings retain the remaining pile order. Cards are drawn without replacement, so a card cannot recur within the same reading session. All cards in the app are upright.
 
 No language model selects, rearranges or substitutes cards. A fresh session creates a new shuffle. Random selection does not imply predictive accuracy or establish the validity of any interpretation.
 
@@ -51,15 +51,13 @@ No language model selects, rearranges or substitutes cards. A fresh session crea
 
 Each session can be exported as structured JSON, including the questions, main cards, orientations, clarifiers, links between questions and draw history. Unrevealed card identities are excluded from the export.
 
-The exported record can be copied into ChatGPT for optional symbolic interpretation of the actual drawn cards. This is a separate step, not an integrated AI card-selection service.
+In **Hermathena Symbolic Inteliggenx**, copy an enriched prompt for the revealed spread and open ChatGPT to paste it. The app requires no OpenAI API key. [Manual interpretation workflow](AI_SETUP.md)
 
-Reading history is temporary and limited to the current visit. Export readings you wish to keep. Questions and session exports may contain personal information; share them selectively.
+Reading history is temporary and limited to the current visit. Select the wordmark to reset the active reading, or export session JSON for a permanent copy.
 
 ## Visual identity
 
-A Victorian Gothic-inspired visual identity, drawing on vintage occult typography, antique poster design and memento mori symbolism. Deep plum and burgundy, aged gold, ornamental skulls, roses and interlaced motifs frame the reading experience. The theatrical typography and decorative composition are intentional elements of the project's art direction, not simply a dark-mode theme.
-
-Card illustrations are by Pamela Colman Smith, from the historical Rider–Waite–Smith deck (1909–1910), sourced through [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)). Selecting a card image opens its original scan. Image availability depends on the external artwork host.
+The olive-black console uses phosphor text, condensed type and recessed slide carriers with ivory caption rails. The Text and Cards views share the same reading. Local scans of Pamela Colman Smith’s Rider–Waite–Smith cards (1909–1910) preserve their original printed borders. [Wikimedia Commons scans](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC))
 
 ## Technical implementation
 
@@ -81,6 +79,8 @@ streamlit run app.py
 ```
 
 On Windows, activate the environment with `.venv\Scripts\activate` instead. No OpenAI API key is required to draw cards.
+
+See the [review notes and screenshots](docs/review/README.md) for reproduction steps and source details.
 
 ## Author
 

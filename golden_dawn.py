@@ -90,7 +90,7 @@ DECAN_DATA = {
 COURT_TITLES = {
     "Wands": {
         "Page": "The Princess of the Shining Flame; the Rose of the Palace of Fire",
-        "Knight": "The Lord of the Flame and Lightning; the King of the Spirits of Fire",
+        "Knight": "The Lord of the Flame and the Lightning; the King of the Spirits of Fire",
         "Queen": "The Queen of the Thrones of Flame",
         "King": "The Prince of the Chariot of Fire",
     },
@@ -102,12 +102,12 @@ COURT_TITLES = {
     },
     "Swords": {
         "Page": "The Princess of the Rushing Winds; the Lotus of the Palace of Air",
-        "Knight": "The Lord of the Wind and the Breezes; the King of the Spirits of Air",
+        "Knight": "The Lord of the Winds and the Breezes; the King of the Spirits of Air",
         "Queen": "The Queen of the Thrones of Air",
         "King": "The Prince of the Chariot of the Winds",
     },
     "Pentacles": {
-        "Page": "The Princess of the Echoing Hills; the Rose of the Palace of Earth",
+        "Page": "Princess of the Echoing Hills; Rose of the Palace of Earth",
         "Knight": "The Lord of the Wide and Fertile Land; the King of the Spirits of Earth",
         "Queen": "The Queen of the Thrones of Earth",
         "King": "The Prince of the Chariot of Earth",
@@ -121,6 +121,63 @@ COURT_ROLES = {
 }
 
 
+
+SYMBOLIC_VERSION = "book-t-1912.1"
+SOURCES = {
+    "Book T": {
+        "edition": "The Equinox I(8), September 1912, pp. 143–210",
+        "transcription": "https://tarot.recursive.eco/pages/book-t.html",
+        "scan": "https://archive.org/details/IAPSOP-equinox_v1_n8_1912_Sep",
+    },
+    "Traditional astrology": {
+        "reference": "Ptolemy, Tetrabiblos I, J. M. Ashmand translation, chapters XIV, XX and XXII",
+        "text": "https://www.gutenberg.org/files/70850/70850-h/70850-h.htm",
+        "detriment": "Opposite the traditional domicile, by derivation",
+        "scope": "Sign-based dignity layer distinct from Book T’s contextual card dignities",
+    },
+}
+
+SIGN_GROUPS = {
+    "Cardinal": ("Aries", "Cancer", "Libra", "Capricorn"),
+    "Fixed": ("Taurus", "Leo", "Scorpio", "Aquarius"),
+    "Mutable": ("Gemini", "Virgo", "Sagittarius", "Pisces"),
+}
+MODALITIES = {sign: modality for modality, signs in SIGN_GROUPS.items() for sign in signs}
+SIGN_RULERS = {
+    "Aries": "Mars", "Taurus": "Venus", "Gemini": "Mercury", "Cancer": "Moon",
+    "Leo": "Sun", "Virgo": "Mercury", "Libra": "Venus", "Scorpio": "Mars",
+    "Sagittarius": "Jupiter", "Capricorn": "Saturn", "Aquarius": "Saturn", "Pisces": "Jupiter",
+}
+EXALTATIONS = {
+    "Aries": "Sun", "Taurus": "Moon", "Cancer": "Jupiter", "Virgo": "Mercury",
+    "Libra": "Saturn", "Capricorn": "Mars", "Pisces": "Venus",
+}
+SIGN_ORDER = tuple(SIGN_RULERS)
+TITLE_NOTES = {
+    "The Fool": "The table prints Aithēr in Greek. Aethyr is a transliteration variant.",
+    "Strength": "Book T uses Fortitude and prints XI. The RWS image is VIII.",
+    "Justice": "Book T prints VIII in the title table. The RWS image is XI.",
+    "Judgement": "The table gives Spirit. Fire is a traditional supplementary attribution.",
+    "The World": "Book T calls this The Universe. Its table gives Saturn; Earth is supplementary.",
+    "7 of Cups": "Illusionary Success is the wording of this Book T table.",
+    "Page of Pentacles": "The chapter heading omits both articles; other presentations add them.",
+}
+
+
+def sign_attribution(sign, planet=None):
+    fields = {"Zodiac sign": sign, "Traditional sign ruler": SIGN_RULERS[sign],
+              "Modality": MODALITIES[sign]}
+    if planet is None:
+        return fields
+    opposite = SIGN_ORDER[(SIGN_ORDER.index(sign) + 6) % len(SIGN_ORDER)]
+    candidates = {
+        "domicile": SIGN_RULERS[sign], "exaltation": EXALTATIONS.get(sign),
+        "detriment": SIGN_RULERS[opposite], "fall": EXALTATIONS.get(opposite),
+    }
+    fields["Direct planet"] = planet
+    fields["Traditional sign dignities"] = [name for name, ruler in candidates.items() if planet == ruler]
+    return fields
+
 def build_correspondences():
     """Construct metadata independently of the random draw."""
     data = {}
@@ -129,14 +186,27 @@ def build_correspondences():
             "Golden Dawn": title,
             "Attribution": attribution,
             "Hebrew letter": letter,
+            "Hebrew character": "אבגדהוזחטיכלמנסעפצקרשת"[number],
             "Tree of Life path": str(number + 11),
         }
+        if attribution in SIGN_RULERS:
+            data[card].update(sign_attribution(attribution))
+        elif attribution in set(SIGN_RULERS.values()):
+            data[card]["Direct planet"] = attribution
+        elif card == "The World":
+            data[card].update({"Direct planet": "Saturn", "Element": "Earth"})
+        elif card == "Judgement":
+            data[card]["Element"] = "Fire"
+        else:
+            data[card]["Element"] = attribution
     for suit in SUITS:
         element, world = ELEMENTS[suit], WORLDS[suit]
         data[f"Ace of {suit}"] = {
-            "Golden Dawn": f"The Root of the Powers of {element}",
+            "Golden Dawn": {"Fire": "The Root of the Powers of Fire", "Water": "The Root of the Powers of the Waters",
+                            "Air": "The Root of the Powers of the Air", "Earth": "The Root of the Powers of the Earth"}[element],
             "Element": element,
             "Qabalistic attribution": f"Kether in {world}",
+            "Sephirah": "Kether", "World": world, "Pip number": 1,
         }
         for number, (title, planet, sign) in enumerate(DECAN_DATA[suit], 2):
             start = ((number - 2) % 3) * 10
@@ -146,6 +216,9 @@ def build_correspondences():
                 "Decan": f"{start}-{start + 10} degrees of {sign}",
                 "Element": element,
                 "Qabalistic attribution": f"{SEPHIROTH[number - 1]} in {world}",
+                "Sephirah": SEPHIROTH[number - 1], "World": world, "Pip number": number,
+                "Decan degrees": [start, start + 10],
+                **sign_attribution(sign, planet),
             }
         for rank, (role, subelement, letter) in COURT_ROLES.items():
             data[f"{rank} of {suit}"] = {
@@ -153,7 +226,10 @@ def build_correspondences():
                 "Book T court role": role,
                 "Elemental attribution": f"{subelement} of {element}",
                 "Tetragrammaton": letter,
+                "Element": element, "Court subelement": subelement,
             }
+    for card, note in TITLE_NOTES.items():
+        data[card]["Source note"] = note
     return data
 
 
