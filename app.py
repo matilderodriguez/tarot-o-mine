@@ -55,8 +55,8 @@ def reset():
         state.pop(key, None)
 
 
-def set_view(value):
-    state.reading_view = value
+def set_view():
+    state.reading_view = state.view or 'Text'
 
 
 def start_quick(kind, count, clarifiers):
@@ -68,6 +68,7 @@ def start_quick(kind, count, clarifiers):
     archive()
     state.reading = fresh
     state.reading_view = 'Text'
+    state.pop('view', None)
     go('reading')
 
 
@@ -87,11 +88,10 @@ def reading_masthead():
         with brand:
             st.button('TAROT O’ MINE', key='brand', on_click=reset)
         with views:
-            text_col, cards_col = st.columns(2, gap='small')
-            for col, value in ((text_col, 'Text'), (cards_col, 'Cards')):
-                col.button(value, key=f'view_{value}', width='stretch',
-                           type='primary' if state.reading_view == value else 'secondary',
-                           on_click=set_view, args=(value,))
+            st.segmented_control('Reading view', ['Text', 'Cards'], key='view',
+                                 default=state.reading_view,
+                                 selection_mode='single', label_visibility='collapsed',
+                                 on_change=set_view, required=True)
 
 
 s = state.reading
@@ -135,6 +135,7 @@ elif screen == 'setup':
             st.error(str(exc))
         else:
             state.reading_view = 'Text'
+            state.pop('view', None)
             go('reading')
             st.rerun()
 elif s['selected_pile'] is None:
