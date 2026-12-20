@@ -20,7 +20,8 @@ for family, filename in [('Anton', 'anton-Anton-Regular.ttf'),
     data = base64.b64encode((visuals / 'fonts' / filename).read_bytes()).decode('ascii')
     fonts.append(f'@font-face{{font-family:"{family}";src:url(data:font/ttf;base64,{data});font-display:swap}}')
 st.html(f'<style>{"".join(fonts)}{theme}</style>')
-st.html(COPY_SCRIPT, unsafe_allow_javascript=True)
+with st.container(key='clipboard_script'):
+    st.html(COPY_SCRIPT, unsafe_allow_javascript=True)
 
 state = st.session_state
 state.setdefault('reading', None)
@@ -78,21 +79,22 @@ s = state.reading
 screen = state.screen
 if s is not None and screen in ('home', 'setup'):
     screen = 'reading'
-with st.container(key='masthead'):
-    if screen == 'home':
-        st.button('TAROT O’ MINE', key='brand_home', on_click=reset)
-    elif screen == 'reading' and s['selected_pile'] is not None:
-        brand, views = st.columns([1.13, 1], vertical_alignment='center')
-        with brand:
+if screen != 'hermathena':
+    with st.container(key='masthead'):
+        if screen == 'home':
+            st.button('TAROT O’ MINE', key='brand_home', on_click=reset)
+        elif screen == 'reading' and s['selected_pile'] is not None:
+            brand, views = st.columns([1.13, 1], vertical_alignment='center')
+            with brand:
+                st.button('TAROT O’ MINE', key='brand', on_click=reset)
+            with views:
+                if 'view' not in state:
+                    state.view = state.reading_view
+                st.segmented_control('Reading view', ['Text', 'Cards'], key='view',
+                                     selection_mode='single', label_visibility='collapsed',
+                                     on_change=set_view, required=True)
+        else:
             st.button('TAROT O’ MINE', key='brand', on_click=reset)
-        with views:
-            if 'view' not in state:
-                state.view = state.reading_view
-            st.segmented_control('Reading view', ['Text', 'Cards'], key='view',
-                                 selection_mode='single', label_visibility='collapsed',
-                                 on_change=set_view, required=True)
-    else:
-        st.button('TAROT O’ MINE', key='brand', on_click=reset)
 
 if screen == 'home':
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
@@ -134,15 +136,21 @@ elif s['selected_pile'] is None:
             action(select_pile, s, i)
 elif screen == 'hermathena':
     render_ai(s)
-    st.button('Back to reading', on_click=go, args=('reading',))
+    with st.container(key='hermathena_navigation', horizontal=True, vertical_alignment='center'):
+        st.button('Back to reading', on_click=go, args=('reading',))
+        st.button('TAROT O’ MINE', key='brand', on_click=reset)
 else:
     quick = s.get('mode') == 'quick'
     illustrated = state.reading_view == 'Cards'
     revealed = any(q['cards'] for q in s['questions'])
     outputs = [terminal_lines(s, q) for q in s['questions']]
+    first_revealed = next((q for q in s['questions'] if q['cards']), None)
+    inline_position = illustrated and first_revealed is not None
     if revealed:
         with st.container(key='reading_tools', horizontal=True, vertical_alignment='center'):
             copy_control('Copy reading', '\n\n'.join(outputs))
+            if inline_position:
+                st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
             st.button('Hermathena', on_click=go, args=('hermathena',))
     if not quick:
         st.caption(f'Pile {s["selected_pile"]} · {len(s["remaining"]) - pending(s)} unreserved cards')
@@ -168,7 +176,8 @@ else:
                 st.rerun()
         for pos, card in enumerate(q['cards'], 1):
             if illustrated:
-                card_group(card, pos, q['count'])
+                show_position = not (inline_position and q is first_revealed and pos == 1)
+                card_group(card, pos, q['count'], show_position=show_position)
             if not quick and not s['closed']:
                 with st.expander(f'Clarify {pos:02} · {card["card"]}'):
                     note = st.text_input('Clarifier question (optional)',

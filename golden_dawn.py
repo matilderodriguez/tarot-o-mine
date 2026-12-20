@@ -137,12 +137,35 @@ COURT_SPANS = {
 
 
 
-SYMBOLIC_VERSION = "book-t-1912.2"
+# Printed titles that differ from the matching chapter headings, pp. 147–148.
+TITLE_TABLE_VARIANTS = {
+    "Ace of Cups": "The Root of the Powers of Water",
+    "Ace of Swords": "The Root of the Powers of Air",
+    "Ace of Pentacles": "The Root of the Powers of Earth",
+    "Knight of Wands": "The Lord of the Flame and Lighting; the King of the Spirits of Fire",
+    "Knight of Swords": "The Lord of the Wind and the Breezes; the King of the Spirits of Air",
+    "Page of Pentacles": "The Princess of the Echoing Hills; the Rose of the Palace of Earth",
+}
+
+# The sequence is the printed order, whose numbering swaps Fortitude and Justice.
+PRINTED_KEYS = (
+    "0. The Foolish Man", "1. The Magician", "2. The High Priestess",
+    "3. The Empress", "4. The Emperor", "5. The Hierophant", "6. The Lovers",
+    "7. The Chariot", "11. Fortitude", "9. The Hermit", "10. The Wheel of Fate",
+    "8. Justice", "12. The Hanged Man", "13. Death", "14. Temperance",
+    "15. The Devil", "16. The Blasted Tower", "17. The Star", "18. The Moon",
+    "19. The Sun", "20. The Judgment", "21. The Universe",
+)
+
+
+SYMBOLIC_VERSION = "book-t-1912.3"
 SOURCES = {
     "Book T": {
         "edition": "The Equinox I(8), September 1912, pp. 143–210",
         "transcription": "https://tarot.recursive.eco/pages/book-t.html",
         "scan": "https://archive.org/details/IAPSOP-equinox_v1_n8_1912_Sep",
+        "title tables": "Printed pp. 147–152, facsimile PDF pages 193–198",
+        "trump paths": "Conventional Hebrew-letter path numbering; the title table prints letters and glyphs",
         "court scope": "Chapters V–XX, normalized to sign-relative degree bounds",
         "world scope": "World names are the conventional suit mapping; the card chapters generally use letters of the Name",
     },
@@ -174,11 +197,11 @@ TITLE_NOTES = {
     "The Fool": "The table prints Aithēr in Greek. Aethyr is a transliteration variant.",
     "Strength": "Book T uses Fortitude and prints XI. The RWS image is VIII.",
     "Justice": "Book T prints VIII in the title table. The RWS image is XI.",
-    "Judgement": "The table gives Spirit. Fire is a traditional supplementary attribution.",
-    "The World": "Book T calls this The Universe. Its table gives Saturn; Earth is supplementary.",
+    "Judgement": "Printed p. 152 shows Spirit and Fire glyphs. The RWS label uses the spelling Judgement.",
+    "The World": "Book T calls this The Universe. Printed p. 152 shows Earth and Saturn glyphs.",
     "10 of Wands": "Chapter XXXV prints Malkuth of Vau, while the conventional Wands mapping is Yod / Atziluth. Treat the world field as a convention and preserve the printed discrepancy.",
     "7 of Cups": "Illusionary Success is the wording of this Book T table.",
-    "Page of Pentacles": "The chapter heading omits both articles; other presentations add them.",
+    "Page of Pentacles": "The chapter heading omits both articles printed in the title table on p. 148.",
 }
 
 
@@ -204,6 +227,7 @@ def build_correspondences():
         data[card] = {
             "Golden Dawn": title,
             "Attribution": attribution,
+            "Book T printed key": PRINTED_KEYS[number],
             "Hebrew letter": letter,
             "Hebrew character": "אבגדהוזחטיכלמנסעפצקרשת"[number],
             "Tree of Life path": str(number + 11),
@@ -255,6 +279,9 @@ def build_correspondences():
                     "start": {"sign": start_sign, "degree": 20},
                     "end": {"sign": end_sign, "degree": 20},
                 }
+    for card, title in TITLE_TABLE_VARIANTS.items():
+        data[card]["Book T title table variant"] = title
+    data["10 of Wands"]["Book T printed letter of the Name"] = "Vau (ו)"
     for card, note in TITLE_NOTES.items():
         data[card]["Source note"] = note
     return data

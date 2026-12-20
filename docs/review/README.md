@@ -16,14 +16,24 @@ The branch moves the engine into `engine.py` and passes the optional Quick quest
 
 ## Artwork and symbolic data
 
-- The 78 locally bundled WebP scans use the preview branch’s Wikimedia Commons filename map. Each file retains its full printed border and aspect ratio. Anton and Barlow Condensed ship with their SIL Open Font Licenses.
-- The all-card fixture records the title table, trump Hebrew characters and decan planet/sign from the Recursive Tarot transcription of **Book T**, *The Equinox* I(8), September 1912, pp. 143–210. The Aces and courts were checked against their chapter headings. Case and punctuation are normalized in the fixture test. Source notes retain the Fool’s transliteration, alternate trump numbering and rank labels, and the difference between the table and supplemental attributions. [Transcription](https://tarot.recursive.eco/pages/book-t.html) · [1912 scan](https://archive.org/details/IAPSOP-equinox_v1_n8_1912_Sep)
-- RWS labels and numbering follow the artwork. Book T’s rank names and English titles are preserved as metadata. Thoth correspondences are outside this dataset. Trump paths and element supplements follow the transcription’s editorial attributions. The twelve mounted King, Queen, and Prince degree spans and the four Princess polar regions were cross-checked against the 1912 issue’s OCR and transcription, chapters V–XX. The Ten of Wands chapter prints Vau where conventional Wands metadata uses Yod / Atziluth. Its source note preserves that discrepancy. The suit-to-world mapping remains a conventional layer.
-- Traditional sign rulers and exaltations/falls were cross-checked against Ptolemy’s *Tetrabiblos*, Book I, Ashmand translation, chapters XX and XXII. Detriment is derived as the sign opposite domicile. Modalities use the modern grouping of equinoctial/solstitial, fixed and bicorporeal signs. Sign dignity is distinct from Book T’s contextual card dignities. [Tetrabiblos](https://www.gutenberg.org/files/70850/70850-h/70850-h.htm)
+The 78 locally bundled scans use the preview branch’s Wikimedia Commons filename map and preserve their printed borders. Anton and Barlow Condensed ship with their SIL Open Font Licenses. [RWS scans](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC))
+
+| Printed evidence | What it establishes |
+| --- | --- |
+| [Book T pp. 147–148, PDF pp. 193–194](https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=193) | Ace and court titles. Six table variants are kept alongside the chapter headings, including the table’s “Lighting” and the chapter’s “Lightning” for the Knight of Wands. |
+| [Book T pp. 148–149, PDF pp. 194–195](https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=194) | All 36 numbered-minor titles and their planet/sign glyphs. The printed wording includes “Illusionary Success.” |
+| [Book T pp. 150–152, PDF pp. 196–198](https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=196) | All 22 trump titles, numbered keys and Hebrew letters. The print shows Air for the Fool, Water for the Hanged Man, Spirit and Fire for Judgment, and Earth and Saturn for the Universe. The print’s Fortitude XI and Justice VIII are retained in the prompt alongside RWS card names. The scans show the RWS numbering. |
+| [Book T p. 159, PDF p. 205](https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=205) | The footnote explicitly maps the mounted Kings to Knights and the chariot Princes to Kings. Chapters V–XX provide twelve spans and four Princess polar regions, cross-checked against the scan’s OCR and the transcription. |
+| [Book T p. 188, PDF p. 234](https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=234) | The Ten of Wands chapter prints Malkuth of Vau. The conventional Wands layer uses Yod / Atziluth. Both are identified in the prompt. |
+| [Ptolemy, Tetrabiblos I, Ashmand translation](https://www.gutenberg.org/files/70850/70850-h/70850-h.htm#CHAPTER_I_XX) | Sign rulership, exaltation and fall. Detriment is derived as the sign opposite domicile. Modalities use the modern grouping of equinoctial/solstitial, fixed and bicorporeal signs. |
+
+The facsimile’s title tables were inspected directly. Individual chapter headings and court bounds also use the edition’s transcription. Path numbers and suit-to-world names remain conventional correspondences, separate from the printed title-table fields. Thoth remains outside this dataset. [Recursive Tarot transcription](https://tarot.recursive.eco/pages/book-t.html)
 
 ## Review
 
-The approved render guided the condensed ivory wordmark, green terminal palette, chamfered preset controls, matte dual-aperture carrier, recessed edges and shared caption rail. The app adds touch-sized reading controls, labels captions with actual drawn cards and Book T titles, and places the second clarifier beneath the first pair at the same image scale. The terminal runs immediately after the preset tap. Hermathena shows the manual prompt workflow with the full card borders and an explicit link to ChatGPT. System status icons and generated interpretation copy were omitted.
+The second pass compared the mobile screenshot with the approved three-panel render. The card carrier takes up about 372 px of the 390 px viewport. The first pair begins around y=172 px for an open reading, about 25 px earlier than the first implementation. Placing the counter between the copy and Hermathena controls gives the card frame more space while leaving both actions above the images. The frame uses a matte grain and recessed bevel, with the printed card images above the grain layer. The caption rails expand for long Book T titles. A 5+10 spread mounts the second clarifier at the same image scale below its pair.
+
+Hermathena’s own wordmark now leads the screen, with the original card proportions, English/Spanish control and a clear copy action. Actual questions and card names determine the content. The heading explains the manual workflow in place of the sample interpretation in the render. The app leaves the phone’s system bar to the browser.
 
 | Screen | Capture |
 | --- | --- |
@@ -43,14 +53,16 @@ pip install -r requirements.txt
 streamlit run app.py --server.address 0.0.0.0 --server.port 3000 --server.headless true
 ```
 
-On an iPhone connected to the same Wi‑Fi, open Safari and enter `http://<computer-LAN-IP>:3000` using the host’s LAN IPv4 address. For the private Codex Cloud preview, open the authenticated preview link from the task while signed in as the environment owner.
+### iPhone y acceso a la vista privada
 
-If an iPhone opens the portal in the ChatGPT in-app browser, tap the Safari compass to move to Safari. Sign in to the same ChatGPT account and workspace there, then reopen the private portal. The public deployment is independent of the draft branch.
+La vista privada depende de la sesión de Codex Cloud. En la comprobación, Streamlit respondió con HTTP 200 en el entorno y el portal devolvió «401 Sign in required» a una solicitud sin sesión. Eso confirma que el servicio está activo y que el portal exige autenticación. La prueba no verifica la sesión del iPhone.
+
+Para revisar las capturas desde el móvil, abre directamente los enlaces de la tabla. Para probar la app desde un iPhone sin usar el portal de Codex, ejecuta el comando anterior en un ordenador de la misma red Wi‑Fi y abre `http://<IP-local-del-ordenador>:3000` en Safari. Usa la IP local que muestra el ordenador. Esta prueba usa la rama del borrador y la red local.
 
 For scripted review run `python -m unittest discover -s tests -v`, install Playwright in the same environment, then run `python tests/browser_review.py --chromium /path/to/chromium` with the app serving on port 3000. Use `python -m playwright install webkit` and `python tests/browser_review.py --webkit` to repeat the WebKit checks on a supported host.
 
 ### Verification results
 
-14 tests passed. Chromium 156 ran against the actual Streamlit app at 390 × 844 with iPhone 13 emulation, and at 1440 × 1000. Checks covered no horizontal overflow, keyboard focus, touch targets, long questions and wrapped captions, artwork decode, all presets, stable view switching, wordmark reset, revealed-only prompts, follow-ups, clipboard copy and manual copy when the API was unavailable. The screenshot run made no requests to external origins. A separate WebKit 27.2 run on Linux used a 390 × 844 iPhone viewport, verified touch, artwork decode and direct clipboard copy, and exercised manual selection with the Clipboard API unavailable. Physical iPhone Safari remains outside these runs.
+15 tests passed. Chromium 156 ran against the actual Streamlit app at 390 × 844 with iPhone 13 emulation, and at 1440 × 1000. Checks covered no horizontal overflow, keyboard focus, touch targets, long questions and wrapped captions, artwork decode, all presets, stable view switching, wordmark reset, revealed-only prompts, follow-ups, clipboard copy and manual copy when the API was unavailable. The screenshot run made no requests to external origins. A separate WebKit 27.2 run on Linux used a 390 × 844 iPhone viewport, verified touch, artwork decode and direct clipboard copy, and exercised manual selection with the Clipboard API unavailable. Both engines also exercised a 320 px viewport. Physical iPhone Safari and the authenticated iPhone portal remain outside these runs.
 
-The three Quick presets took 148, 119 and 143 ms from the scripted tap to visible text on the local Cloud browser (143 ms median, one sample per preset). Each open Quick reading required one tap. These results describe this run.
+The three Quick presets took 217, 361 and 147 ms from the scripted tap to visible text on the local Cloud browser (217 ms median, one sample per preset with WebKit tests running in parallel). Each open Quick reading required one tap. These results describe this run.

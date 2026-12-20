@@ -55,7 +55,7 @@ def image(card, eager=False):
             f'loading="{"eager" if eager else "lazy"}" decoding="async">')
 
 
-def card_group(card, position, total):
+def card_group(card, position, total, show_position=True):
     entries = [(card, 'Main'), *[(cl, 'Clarifier' if len(card['clarifiers']) == 1
                                  else f'Clarifier {i}')
                                 for i, cl in enumerate(card['clarifiers'], 1)]]
@@ -74,9 +74,9 @@ def card_group(card, position, total):
         rows.append(f'<div class="mount-row"><div class="apertures">{faces}</div>'
                     f'<div class="caption-rail">{captions}</div></div>')
     screws = ''.join('<i aria-hidden="true"></i>' for _ in range(4))
+    label = f'<div class="position">{position:02} / {total:02}</div>' if show_position else ''
     st.html(f'<section class="mounted-group" aria-label="Main card {position} of {total}">'
-            f'<div class="position">{position:02} / {total:02}</div>'
-            f'<div class="carrier">{screws}{"".join(rows)}</div></section>')
+            f'{label}<div class="carrier">{screws}{"".join(rows)}</div></section>')
 
 
 def terminal_lines(session, spread):

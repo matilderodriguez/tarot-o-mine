@@ -33,6 +33,19 @@ class SymbolicDataTest(unittest.TestCase):
                 if 'hebrew' in expected:
                     self.assertEqual(actual['Hebrew character'], expected['hebrew'])
 
+    def test_facsimile_variants_and_glyphs(self):
+        # The Equinox I(8), printed pp. 147–152.
+        self.assertIn('Lighting', CORRESPONDENCES['Knight of Wands']['Book T title table variant'])
+        self.assertIn('Lightning', CORRESPONDENCES['Knight of Wands']['Golden Dawn'])
+        self.assertIn('the Wind and', CORRESPONDENCES['Knight of Swords']['Book T title table variant'])
+        self.assertEqual(CORRESPONDENCES['Ace of Cups']['Book T title table variant'],
+                         'The Root of the Powers of Water')
+        self.assertEqual(CORRESPONDENCES['Strength']['Book T printed key'], '11. Fortitude')
+        self.assertEqual(CORRESPONDENCES['Justice']['Book T printed key'], '8. Justice')
+        self.assertEqual(CORRESPONDENCES['The Hanged Man']['Element'], 'Water')
+        self.assertEqual(CORRESPONDENCES['Judgement']['Attribution'], 'Spirit and Fire')
+        self.assertEqual(CORRESPONDENCES['The World']['Attribution'], 'Earth and Saturn')
+
     def test_dignities_from_tetrabiblos_and_opposed_domicile(self):
         cases = {
             ('Aries', 'Mars'): ['domicile'],

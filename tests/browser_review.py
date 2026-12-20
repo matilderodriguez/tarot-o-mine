@@ -72,6 +72,8 @@ def verify_mobile(context, url, output):
             capture(page, output, '02-quick-text-390')
             view(page, 'Cards')
             expect(page.locator('.aperture img')).to_have_count(6)
+            carrier = page.locator('.carrier').first.bounding_box()
+            assert carrier['width'] >= 365 and carrier['y'] <= 185, carrier
             assert all(name in text for name in page.locator('.aperture img').evaluate_all(
                 'imgs => imgs.map(img => img.alt)'))
             capture(page, output, '03-illustrated-3-plus-3-390')
@@ -87,6 +89,7 @@ def verify_mobile(context, url, output):
             capture(page, output, '04-illustrated-5-plus-10-full-390', full=True)
             button(page, 'Hermathena').click()
             expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
+            expect(page.locator('.aperture img')).to_have_count(0)
             capture(page, output, '06-hermathena-390')
             button(page, 'Copy for ChatGPT').click()
             expect(page.locator('.copy-primary [role=status]')).to_have_text('Copied.')
@@ -160,6 +163,7 @@ def verify_desktop(browser, url, output):
     capture(page, output, '08-illustrated-desktop')
     button(page, 'Hermathena').click()
     expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
+    expect(page.locator('.aperture img')).to_have_count(0)
     capture(page, output, '10-hermathena-desktop')
     button(page, 'Copy for ChatGPT').click()
     field = page.get_by_role('textbox', name='Copy for ChatGPT text')
@@ -185,6 +189,7 @@ def verify_webkit(browser, device, url, output):
     capture(page, output, '12-illustrated-webkit-390')
     button(page, 'Hermathena').tap()
     expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
+    expect(page.locator('.aperture img')).to_have_count(0)
     capture(page, output, '13-hermathena-webkit-390')
     button(page, 'Copy for ChatGPT').tap()
     status = page.locator('.copy-primary [role=status]')
@@ -208,6 +213,26 @@ def verify_webkit(browser, device, url, output):
     fallback.close()
 
 
+def verify_narrow(browser, device, url):
+    narrow = dict(device, viewport={'width': 320, 'height': 640})
+    with browser.new_context(**narrow) as context:
+        page = context.new_page()
+        page.goto(url)
+        button(page, 'Major Arcana · 3+3').tap()
+        expect(page.locator('.terminal')).to_be_visible()
+        view(page, 'Cards')
+        expect(page.locator('.aperture img')).to_have_count(6)
+        check_layout(page)
+        toolbar = page.locator('.st-key-reading_tools').bounding_box()
+        for control in (button(page, 'Copy reading'), button(page, 'Hermathena')):
+            bounds = control.bounding_box()
+            assert bounds['height'] >= 44 and bounds['y'] + bounds['height'] <= toolbar['y'] + toolbar['height']
+        button(page, 'Hermathena').tap()
+        expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
+        expect(page.locator('.aperture img')).to_have_count(0)
+        check_layout(page)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:3000')
@@ -223,10 +248,12 @@ def main():
         if args.webkit is not None:
             with pw.webkit.launch(executable_path=args.webkit or None) as browser:
                 verify_webkit(browser, mobile, args.url, args.output)
+                verify_narrow(browser, mobile, args.url)
         else:
             with pw.chromium.launch(executable_path=args.chromium) as browser:
                 verify_mobile(browser.new_context(**mobile), args.url, args.output)
                 verify_desktop(browser, args.url, args.output)
+                verify_narrow(browser, mobile, args.url)
 
 
 if __name__ == '__main__':

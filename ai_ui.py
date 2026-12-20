@@ -10,24 +10,27 @@ from reading_ui import copy_control, image
 def render_ai(session):
     st.html('<div class="hermathena-brand"><h1>Hermathena</h1>'
             '<span>Symbolic<br>Inteliggenx</span></div>')
-    language = st.radio('Interpretation language', ['English', 'Spanish'],
-                        horizontal=True, key='tarot_ai_language')
-    payload = project_reading(session, language)
-    if not payload['spreads']:
+    first = next((spread['cards'][0] for spread in session['questions'] if spread['cards']), None)
+    if first is None:
         return
-    first = payload['spreads'][0]['cards'][0]
     pair = [first, *first['clarifiers'][:1]]
     names = '<br>/ <br>'.join(escape(card['card']) for card in pair)
     st.html('<div class="hermathena-pair">' + ''.join(image(card, eager=True) for card in pair)
             + f'<p>{names}</p></div>')
     st.html('<div class="hermathena-intro"><h2>Read the revealed spread</h2>'
             '<p>Copy the prompt, then open ChatGPT and paste it into a new conversation.</p></div>')
+    language = st.radio('Interpretation language', ['English', 'Spanish'],
+                        horizontal=True, key='tarot_ai_language',
+                        label_visibility='collapsed')
+    payload = project_reading(session, language)
     with st.expander('Symbolic foundations · Book T'):
         for spread in payload['spreads']:
             for main in spread['cards']:
                 for card in [main, *main['clarifiers']]:
                     st.text(f'{card["card"]} · Book T\n{card["golden_dawn"]["Golden Dawn"]}')
-        st.markdown('[Book T source and correspondence notes](https://tarot.recursive.eco/pages/book-t.html)')
+        st.caption(f'Data version {payload["symbolic_data_version"]}')
+        st.markdown('[Book T transcription](https://tarot.recursive.eco/pages/book-t.html) · '
+                    '[The Equinox, September 1912](https://archive.org/details/IAPSOP-equinox_v1_n8_1912_Sep)')
     prompt = as_prompt(payload)
     copy_control('Copy for ChatGPT', prompt, primary=True)
     st.link_button('Open ChatGPT', 'https://chatgpt.com/', width='stretch')
