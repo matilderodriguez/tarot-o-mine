@@ -34,6 +34,11 @@ def go(screen):
     state.screen = screen
 
 
+def start_interactive_setup():
+    state.setup_question = state.get('question', '')
+    go('setup')
+
+
 def archive():
     previous = state.reading
     if previous and not previous['closed'] and any(q['cards'] for q in previous['questions']):
@@ -110,13 +115,12 @@ if screen == 'home':
     if error := state.pop('quick_error', None):
         st.error(error)
     with st.container(key='interactive_entry'):
-        st.button('Interactive Reading', on_click=go, args=('setup',))
+        st.button('Interactive Reading', on_click=start_interactive_setup)
 elif screen == 'setup':
     st.subheader('Interactive Reading', anchor=False)
     kind = st.radio('Deck', list(DECKS), horizontal=True)
     with st.form('interactive_setup', border=False):
-        question = st.text_area('Question (optional)', value=state.get('question', ''),
-                                key='setup_question')
+        question = st.text_area('Question (optional)', key='setup_question')
         count = st.slider('Main cards', 1, min(10, len(DECKS[kind]) // 3), 3)
         mode = st.radio('Pile selection', ['Random', 'Manual'], horizontal=True)
         submitted = st.form_submit_button('Shuffle & Cut', type='primary', width='stretch')
@@ -180,10 +184,13 @@ else:
                 card_group(card, pos, q['count'], show_position=show_position)
             if not quick and not s['closed']:
                 with st.expander(f'Clarify {pos:02} · {card["card"]}'):
-                    note = st.text_input('Clarifier question (optional)',
-                                         key=f'note{qid}-{pos}-{len(card["clarifiers"])}')
-                    if st.button('Add clarifier', key=f'clar{qid}-{pos}', width='stretch',
-                                 disabled=len(s['remaining']) <= pending(s)):
+                    with st.form(f'clarifier-{qid}-{pos}', clear_on_submit=True, border=False):
+                        note = st.text_input('Clarifier question (optional)')
+                        submitted = st.form_submit_button(
+                            'Add clarifier', width='stretch',
+                            disabled=len(s['remaining']) <= pending(s),
+                        )
+                    if submitted:
                         action(clarify, s, qid, pos, note)
     if not quick and not s['closed']:
         if len(s['used_piles']) < 3:

@@ -53,6 +53,10 @@ class StreamlitPreviewTest(unittest.TestCase):
             at.text_area[0].set_value('More information').run()
             at.radio(key='tarot_ai_language').set_value('Spanish').run()
             self.assertEqual(at.session_state['context_snapshot'], frozen)
+            button(at, 'Back to reading').click().run()
+            button(at, 'Hermathena').click().run()
+            self.assertEqual(at.radio(key='tarot_ai_language').value, 'Spanish')
+            self.assertEqual(at.session_state['context_snapshot'], frozen)
             self.assertEqual(at.session_state['reading'], before)
             api.assert_not_called()
             at.button(key='brand').click().run()
@@ -61,10 +65,26 @@ class StreamlitPreviewTest(unittest.TestCase):
             self.assertEqual(len(at.session_state['history']), 1)
             self.assertNotIn('remaining', at.session_state['history'][0])
 
+    def test_foundations_selector_lists_all_revealed_card_roles(self):
+        at = self.make_app()
+        at.button(key='quick_five').click().run()
+        button(at, 'Hermathena').click().run()
+        selector = at.selectbox(key='foundation_card')
+        self.assertEqual(len(selector.options), 15)
+        self.assertIn('01 Main', selector.options[0])
+        self.assertIn('01 Clarifier 1', selector.options[1])
+        self.assertIn('01 Clarifier 2', selector.options[2])
+        selected = selector.options[2]
+        selector.set_value(selected).run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.selectbox(key='foundation_card').value, selected)
+
     def test_interactive_pending_and_reveal(self):
         at = self.make_app()
+        at.text_input(key='question').set_value('What should I consider?')
         button(at, 'Interactive Reading').click().run()
-        at.radio[0].set_value('Minor Arcana')
+        at.radio[0].set_value('Minor Arcana').run()
+        self.assertEqual(at.text_area(key='setup_question').value, 'What should I consider?')
         at.radio[1].set_value('Manual')
         button(at, 'Shuffle & Cut').click().run()
         self.assertFalse(at.exception)
@@ -73,6 +93,13 @@ class StreamlitPreviewTest(unittest.TestCase):
         at.button(key='main1').click().run()
         self.assertFalse(at.exception)
         self.assertIn('Hermathena', [b.label for b in at.button])
-        self.assertEqual(len(at.session_state['reading']['questions'][0]['cards']), 1)
+        spread = at.session_state['reading']['questions'][0]
+        self.assertEqual(spread['question'], 'What should I consider?')
+        self.assertEqual(len(spread['cards']), 1)
+        next(field for field in at.text_input if field.label == 'Clarifier question (optional)').set_value('What helps?')
+        button(at, 'Add clarifier').click().run()
+        clarifiers = at.session_state['reading']['questions'][0]['cards'][0]['clarifiers']
+        self.assertEqual(len(clarifiers), 1)
+        self.assertEqual(clarifiers[0]['question'], 'What helps?')
         at.button(key='all1').click().run()
         self.assertEqual(len(at.session_state['reading']['questions'][0]['cards']), 3)

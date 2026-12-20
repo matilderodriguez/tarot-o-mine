@@ -44,12 +44,8 @@ def capture(page, output, name, full=False):
 def verify_foundations(page, payload, output):
     page.get_by_text('Symbolic foundations · Book T', exact=True).click()
     selector = page.get_by_role('combobox', name='Revealed card')
-    selector.press('ArrowDown')
-    options = page.get_by_role('option')
-    expect(options).to_have_count(15)
-    cards = payload['spreads'][0]['cards']
-    target = next((card for card in cards if 'Decan' in card['golden_dawn']), cards[0])
-    options.filter(has_text=f'Main · {target["card"]}').click()
+    target = payload['spreads'][0]['cards'][0]
+    expect(selector).to_have_value(f'Spread 1 · 01 Main · {target["card"]}')
     expect(page.locator('.foundation-title')).to_have_text(target['golden_dawn']['Golden Dawn'])
     expect(page.get_by_role('link', name='Title table', exact=False)).to_have_attribute(
         'href', re.compile(r'/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=19[346]$'))
@@ -61,7 +57,7 @@ def verify_foundations(page, payload, output):
     page.get_by_text('Symbolic foundations · Book T', exact=True).click()
 
 
-def verify_export(page):
+def verify_export(page, clarifier_question):
     page.get_by_text('Session export', exact=True).click()
     with page.expect_download() as downloaded:
         page.get_by_text('Download session JSON', exact=True).click()
@@ -70,7 +66,12 @@ def verify_export(page):
     assert len(export['questions'][0]['cards']) == 1
     assert export['questions'][0]['cards'][0]['orientation'] == 'Upright'
     assert not {'piles', 'remaining'} & export.keys()
-    assert [entry['action'] for entry in export['log']] == ['select_pile', 'main']
+    actions = [entry['action'] for entry in export['log']]
+    assert actions == ['select_pile', 'main', 'clarifier']
+    assert export['log'][-1]['position'] == 1
+    main = export['questions'][0]['cards'][0]
+    assert len(main['clarifiers']) == 1 and main['clarifiers'][0]['question'] == clarifier_question
+    return main
 
 
 def verify_comparison(page, original_prompt):
@@ -169,11 +170,13 @@ def verify_mobile(context, url, output):
     expect(question).to_have_value('')
     expect(page.locator('summary').get_by_text('History for this visit').first).to_be_visible()
 
+    question.fill('What shapes the next step?')
     button(page, 'Interactive Reading').click()
     page.get_by_role('heading', name='Interactive Reading').wait_for()
-    page.get_by_text('Minor Arcana', exact=True).click()
     setup_question = page.get_by_role('textbox', name='Question (optional)').and_(page.locator('textarea'))
-    setup_question.fill('What shapes the next step?')
+    expect(setup_question).to_have_value('What shapes the next step?')
+    page.get_by_text('Minor Arcana', exact=True).click()
+    expect(setup_question).to_have_value('What shapes the next step?')
     page.get_by_text('Manual', exact=True).click()
     button(page, 'Shuffle & Cut').click()
     page.get_by_role('button').filter(has_text='Pile 1 ·').click()
@@ -181,7 +184,23 @@ def verify_mobile(context, url, output):
     button(page, 'Reveal card 1').click()
     expect(page.locator('.terminal')).to_contain_text('2 main cards pending')
     capture(page, output, '05-interactive-reveal-390')
-    verify_export(page)
+    page.get_by_text('Clarify 01', exact=False).click()
+    clarifying_question = 'What helps with this first step?'
+    editor = page.get_by_role('textbox', name='Clarifier question (optional)')
+    editor.fill(clarifying_question)
+    button(page, 'Add clarifier').click()
+    expect(page.locator('.terminal')).to_contain_text(clarifying_question)
+    expect(editor).to_have_value('')
+    main = verify_export(page, clarifying_question)
+    view(page, 'Cards')
+    expect(page.locator('.aperture img')).to_have_count(2)
+    assert page.locator('.aperture img').evaluate_all('imgs => imgs.map(img => img.alt)') == [
+        main['card'], main['clarifiers'][0]['card'],
+    ]
+    expect(page.locator('.clarifier-question')).to_have_text(clarifying_question)
+    capture(page, output, '15-interactive-clarifier-390', full=True)
+    view(page, 'Text')
+    expect(page.locator('.terminal')).to_contain_text(clarifying_question)
     button(page, 'Hermathena').click()
     button(page, 'Copy for ChatGPT').click()
     expect(page.locator('.copy-primary [role=status]')).to_have_text('Copied.')
@@ -189,6 +208,7 @@ def verify_mobile(context, url, output):
     payload = json.loads(prompt.split('Revealed spread data (JSON):\n', 1)[1])
     assert len(payload['spreads'][0]['cards']) == 1
     assert payload['spreads'][0]['question'] == 'What shapes the next step?'
+    assert payload['spreads'][0]['cards'][0]['clarifiers'][0]['question'] == clarifying_question
     assert '"remaining"' not in prompt and '"piles"' not in prompt
     verify_comparison(page, prompt)
     button(page, 'Back to reading').click()
@@ -198,6 +218,8 @@ def verify_mobile(context, url, output):
     page.get_by_role('textbox', name='Follow-up question (optional)').fill('What follows?')
     button(page, 'Add question').click()
     expect(page.locator('.terminal').last).to_contain_text('Follow-up to spread 1')
+    button(page, 'Hermathena').click()
+    expect(page.get_by_role('radio', name='Spanish')).to_be_checked()
     assert not off_origin, off_origin
     assert not errors, errors
     print(f'Mobile quick click to visible text (ms): {readings}; median {median(readings)}')

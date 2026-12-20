@@ -99,9 +99,12 @@ def render_ai(session):
             + f'<p>{names}</p></div>')
     st.html('<div class="hermathena-intro"><h2>Read the revealed spread</h2>'
             '<p>Copy the prompt, then open ChatGPT and paste it into a new conversation.</p></div>')
+    st.session_state.setdefault('tarot_ai_language',
+                                st.session_state.get('interpretation_language', 'English'))
     language = st.radio('Interpretation language', ['English', 'Spanish'],
                         horizontal=True, key='tarot_ai_language',
                         label_visibility='collapsed')
+    st.session_state.interpretation_language = language
     payload = project_reading(session, language)
     with st.expander('Symbolic foundations · Book T'):
         render_foundations(payload)

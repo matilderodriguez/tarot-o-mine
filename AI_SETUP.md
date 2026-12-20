@@ -1,6 +1,6 @@
 # Hermathena Symbolic Inteliggenx
 
-Draw or reveal a card, open **Hermathena**, and choose English or Spanish.
+Draw or reveal a card, open **Hermathena**, and choose English or Spanish. The selected language stays active for the visit when you move between the spread and Hermathena.
 **Copy for ChatGPT** copies a prompt with the revealed cards, their positions,
 clarifiers and questions. If clipboard access is unavailable, the app selects
 the complete prompt for manual copying. Select **Open ChatGPT** and paste the
