@@ -80,26 +80,28 @@ def action(fn, *args):
         st.rerun()
 
 
+
+def reading_masthead():
+    with st.container(key='masthead'):
+        brand, views = st.columns([1.13, 1], vertical_alignment='center')
+        with brand:
+            st.button('TAROT O’ MINE', key='brand', on_click=reset)
+        with views:
+            if 'view' not in state:
+                state.view = state.reading_view
+            st.segmented_control('Reading view', ['Text', 'Cards'], key='view',
+                                 selection_mode='single', label_visibility='collapsed',
+                                 on_change=set_view, required=True)
+
+
 s = state.reading
 screen = state.screen
 if s is not None and screen in ('home', 'setup'):
     screen = 'reading'
-if screen != 'hermathena':
+if screen in ('home', 'setup') or (screen == 'reading' and s['selected_pile'] is None):
     with st.container(key='masthead'):
-        if screen == 'home':
-            st.button('TAROT O’ MINE', key='brand_home', on_click=reset)
-        elif screen == 'reading' and s['selected_pile'] is not None:
-            brand, views = st.columns([1.13, 1], vertical_alignment='center')
-            with brand:
-                st.button('TAROT O’ MINE', key='brand', on_click=reset)
-            with views:
-                if 'view' not in state:
-                    state.view = state.reading_view
-                st.segmented_control('Reading view', ['Text', 'Cards'], key='view',
-                                     selection_mode='single', label_visibility='collapsed',
-                                     on_change=set_view, required=True)
-        else:
-            st.button('TAROT O’ MINE', key='brand', on_click=reset)
+        key = 'brand_home' if screen == 'home' else 'brand'
+        st.button('TAROT O’ MINE', key=key, on_click=reset)
 
 if screen == 'home':
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
@@ -146,16 +148,18 @@ elif screen == 'hermathena':
 else:
     quick = s.get('mode') == 'quick'
     illustrated = state.reading_view == 'Cards'
-    revealed = any(q['cards'] for q in s['questions'])
-    outputs = [terminal_lines(s, q) for q in s['questions']]
     first_revealed = next((q for q in s['questions'] if q['cards']), None)
+    revealed = first_revealed is not None
+    outputs = [terminal_lines(s, q) for q in s['questions']]
     inline_position = illustrated and first_revealed is not None
-    if revealed:
-        with st.container(key='reading_tools', horizontal=True, vertical_alignment='center'):
-            copy_control('Copy reading', '\n\n'.join(outputs))
-            if inline_position:
-                st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
-            st.button('Hermathena', on_click=go, args=('hermathena',))
+    with st.container(key='reading_controls'):
+        reading_masthead()
+        if revealed:
+            with st.container(key='reading_tools', horizontal=True, vertical_alignment='center'):
+                copy_control('Copy reading', '\n\n'.join(outputs))
+                if inline_position:
+                    st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
+                st.button('Hermathena', on_click=go, args=('hermathena',))
     if not quick:
         st.caption(f'Pile {s["selected_pile"]} · {len(s["remaining"]) - pending(s)} unreserved cards')
     for q, output in zip(s['questions'], outputs):

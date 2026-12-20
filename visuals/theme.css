@@ -229,3 +229,8 @@ button[data-testid="stBaseButton-primaryFormSubmit"]:hover { background: #d3f8b4
 .foundation-card dl:empty { display: none; }
 .foundation-card dt { color: #b9c9ad; }
 .foundation-card dd { margin: 0; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-reading_controls) {
+    position: sticky; top: 0; z-index: 4;
+    background: var(--console);
+}
+.stMain:has(.st-key-reading_controls) { scroll-padding-top: 9.5rem; }

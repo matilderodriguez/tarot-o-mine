@@ -37,6 +37,18 @@ document.addEventListener('click', (event) => {
     const button = event.target.closest('.copy-control:not(.copy-primary) button');
     if (button) copyFrom(button.closest('.copy-control'));
 });
+document.addEventListener('scroll', (event) => {
+    if (!event.target.matches?.('.stMain')) return;
+    const main = event.target;
+    const toolbar = main.querySelector('.st-key-reading_controls');
+    const counter = toolbar?.querySelector('.toolbar-position');
+    if (!counter) return;
+    const cutoff = toolbar.getBoundingClientRect().bottom + 1;
+    const groups = Array.from(main.querySelectorAll('.mounted-group'));
+    const current = groups.find(group => group.getBoundingClientRect().bottom > cutoff)
+        ?? groups.at(-1);
+    if (current) counter.textContent = current.dataset.counter;
+}, true);
 })();
 </script>
 """
@@ -118,8 +130,9 @@ def card_group(card, position, total, show_position=True):
         rows.append(f'<div class="mount-row"><div class="apertures">{faces}</div>'
                     f'<div class="caption-rail">{captions}</div></div>')
     screws = ''.join('<i aria-hidden="true"></i>' for _ in range(4))
-    label = f'<div class="position">{position:02} / {total:02}</div>' if show_position else ''
-    st.html(f'<section class="mounted-group" aria-label="Main card {position} of {total}">'
+    counter = f'{position:02} / {total:02}'
+    label = f'<div class="position">{counter}</div>' if show_position else ''
+    st.html(f'<section class="mounted-group" data-counter="{counter}" aria-label="Main card {position} of {total}">'
             f'{label}<div class="carrier">{screws}{"".join(rows)}</div></section>')
 
 

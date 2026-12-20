@@ -93,6 +93,29 @@ def verify_comparison(page, original_prompt):
     }
 
 
+def scroll_to_last_group(page):
+    main = page.locator('.stMain')
+    main.evaluate('el => el.scrollTop = el.scrollHeight')
+    expect(page.locator('.toolbar-position')).to_have_text('05 / 05')
+    assert page.locator('.st-key-reading_controls').bounding_box()['y'] < 2
+    assert 0 < button(page, 'Copy reading').bounding_box()['y'] < 150
+    assert main.evaluate('el => el.scrollTop') > 1000
+    return main
+
+
+def verify_pinned_controls(page, output):
+    main = scroll_to_last_group(page)
+    page.screenshot(path=output / '16-pinned-controls-390.png', animations='disabled')
+    button(page, 'Copy reading').click()
+    expect(page.locator('.copy-control [role=status]')).to_have_text('Copied.')
+    assert main.evaluate('el => el.scrollTop') > 1000
+    copied = page.evaluate('navigator.clipboard.readText()')
+    view(page, 'Text')
+    expect(page.locator('.terminal')).to_have_text(copied)
+    view(page, 'Cards')
+    expect(page.locator('.aperture img')).to_have_count(15)
+
+
 def verify_mobile(context, url, output):
     context.grant_permissions(['clipboard-read', 'clipboard-write'])
     page = context.new_page()
@@ -140,6 +163,7 @@ def verify_mobile(context, url, output):
             expect(page.locator('.aperture img')).to_have_count(15)
             capture(page, output, '04-illustrated-5-plus-10-390')
             capture(page, output, '04-illustrated-5-plus-10-full-390', full=True)
+            verify_pinned_controls(page, output)
             button(page, 'Hermathena').click()
             expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
             expect(page.locator('.aperture img')).to_have_count(0)
@@ -154,7 +178,7 @@ def verify_mobile(context, url, output):
             expect(page.get_by_role('link', name='Open ChatGPT')).to_have_attribute('href', 'https://chatgpt.com/')
             button(page, 'Back to reading').click()
             expect(page.locator('.aperture img')).to_have_count(15)
-        button(page, 'TAROT O’ MINE').click()
+        page.locator('.st-key-reading_controls').get_by_role('button', name='TAROT O’ MINE').click()
         expect(question).to_have_value('')
 
     long_question = 'What does this transition bring into focus? ' * 6 + 'A' * 70
@@ -166,7 +190,7 @@ def verify_mobile(context, url, output):
     view(page, 'Cards')
     expect(page.locator('.question-line')).to_have_text(long_question)
     check_layout(page)
-    button(page, 'TAROT O’ MINE').click()
+    page.locator('.st-key-reading_controls').get_by_role('button', name='TAROT O’ MINE').click()
     expect(question).to_have_value('')
     expect(page.locator('summary').get_by_text('History for this visit').first).to_be_visible()
 
@@ -278,6 +302,14 @@ def verify_webkit(browser, device, url, output):
     expect(status).not_to_be_empty()
     print(f'WebKit clipboard after direct touch: {status.inner_text()}')
     assert not errors, errors
+    button(page, 'TAROT O’ MINE').tap()
+    button(page, 'Full Deck · 5+10').tap()
+    expect(page.locator('.terminal')).to_be_visible()
+    view(page, 'Cards')
+    expect(page.locator('.aperture img')).to_have_count(15)
+    scroll_to_last_group(page)
+    view(page, 'Text')
+    expect(page.locator('.terminal')).to_be_visible()
     context.close()
 
     fallback = browser.new_context(**device)
