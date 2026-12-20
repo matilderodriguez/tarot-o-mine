@@ -1,6 +1,7 @@
 """Run against Streamlit. Requires Playwright and Chromium or WebKit."""
 import argparse
 import json
+import re
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -38,6 +39,57 @@ def capture(page, output, name, full=False):
     page.screenshot(path=output / f'{name}.png', animations='disabled')
     if full:
         page.set_viewport_size(original_size)
+
+
+def verify_foundations(page, payload, output):
+    page.get_by_text('Symbolic foundations · Book T', exact=True).click()
+    selector = page.get_by_role('combobox', name='Revealed card')
+    selector.press('ArrowDown')
+    options = page.get_by_role('option')
+    expect(options).to_have_count(15)
+    cards = payload['spreads'][0]['cards']
+    target = next((card for card in cards if 'Decan' in card['golden_dawn']), cards[0])
+    options.filter(has_text=f'Main · {target["card"]}').click()
+    expect(page.locator('.foundation-title')).to_have_text(target['golden_dawn']['Golden Dawn'])
+    expect(page.get_by_role('link', name='Title table', exact=False)).to_have_attribute(
+        'href', re.compile(r'/IAPSOP-equinox_v1_n8_1912_Sep.pdf#page=19[346]$'))
+    if 'Decan' in target['golden_dawn']:
+        expect(page.locator('.foundation-card')).to_have_count(2)
+        expect(page.get_by_text(target['golden_dawn']['Decan'], exact=True)).to_be_visible()
+        expect(page.get_by_text('Traditional sign ruler', exact=True)).to_be_visible()
+    capture(page, output, '14-symbolic-foundations-390', full=True)
+    page.get_by_text('Symbolic foundations · Book T', exact=True).click()
+
+
+def verify_export(page):
+    page.get_by_text('Session export', exact=True).click()
+    with page.expect_download() as downloaded:
+        page.get_by_text('Download session JSON', exact=True).click()
+    export = json.loads(downloaded.value.path().read_text())
+    assert export['questions'][0]['count'] == 3
+    assert len(export['questions'][0]['cards']) == 1
+    assert export['questions'][0]['cards'][0]['orientation'] == 'Upright'
+    assert not {'piles', 'remaining'} & export.keys()
+    assert [entry['action'] for entry in export['log']] == ['select_pile', 'main']
+
+
+def verify_comparison(page, original_prompt):
+    page.get_by_text('Compare with additional context', exact=True).click()
+    original = 'Original symbolic response.\nA second line.'
+    page.get_by_role('textbox', name='Original ChatGPT response').fill(original)
+    button(page, 'Save original').click()
+    page.get_by_text('Spanish', exact=True).click()
+    context = page.get_by_role('textbox', name='Additional context')
+    context.fill('Only a short trip is being considered.')
+    context.blur()
+    button(page, 'Copy comparison prompt').click()
+    expect(page.locator('.copy-control [role=status]').last).to_have_text('Copied.')
+    copied = page.evaluate('navigator.clipboard.readText()')
+    data = json.loads(copied.split('\n\n', 1)[1])
+    assert data == {
+        'original_prompt': original_prompt, 'original_response': original,
+        'additional_context': 'Only a short trip is being considered.', 'language': 'English',
+    }
 
 
 def verify_mobile(context, url, output):
@@ -97,6 +149,7 @@ def verify_mobile(context, url, output):
             payload = json.loads(prompt.split('Revealed spread data (JSON):\n', 1)[1])
             assert payload['language'] == 'English'
             assert len(payload['spreads'][0]['cards']) == 5
+            verify_foundations(page, payload, output)
             expect(page.get_by_role('link', name='Open ChatGPT')).to_have_attribute('href', 'https://chatgpt.com/')
             button(page, 'Back to reading').click()
             expect(page.locator('.aperture img')).to_have_count(15)
@@ -128,6 +181,7 @@ def verify_mobile(context, url, output):
     button(page, 'Reveal card 1').click()
     expect(page.locator('.terminal')).to_contain_text('2 main cards pending')
     capture(page, output, '05-interactive-reveal-390')
+    verify_export(page)
     button(page, 'Hermathena').click()
     button(page, 'Copy for ChatGPT').click()
     expect(page.locator('.copy-primary [role=status]')).to_have_text('Copied.')
@@ -136,6 +190,7 @@ def verify_mobile(context, url, output):
     assert len(payload['spreads'][0]['cards']) == 1
     assert payload['spreads'][0]['question'] == 'What shapes the next step?'
     assert '"remaining"' not in prompt and '"piles"' not in prompt
+    verify_comparison(page, prompt)
     button(page, 'Back to reading').click()
     button(page, 'Reveal all 2').click()
     expect(page.locator('.terminal')).to_contain_text('03')

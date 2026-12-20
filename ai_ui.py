@@ -7,6 +7,86 @@ from ai_reading import as_prompt, comparison_prompt, project_reading
 from reading_ui import copy_control, image
 
 
+FACSIMILE = ('https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/'
+             'IAPSOP-equinox_v1_n8_1912_Sep.pdf')
+
+CARD_FIELDS = (
+    ('Book T printed key', 'Printed key'),
+    ('Book T title table variant', 'Title-table variant'),
+    ('Attribution', 'Printed attribution'),
+    ('Hebrew letter', 'Hebrew letter'),
+    ('Book T court role', 'Book T court role'),
+    ('Elemental attribution', 'Court element'),
+    ('Book T celestial region', 'Celestial region'),
+    ('Decan', 'Decan'),
+    ('Book T printed letter of the Name', 'Printed letter of the Name'),
+)
+CONVENTIONAL_FIELDS = (
+    ('Tree of Life path', 'Tree of Life path'),
+    ('Qabalistic attribution', 'Sephirah and world'),
+    ('Traditional sign ruler', 'Traditional sign ruler'),
+    ('Modality', 'Modality'),
+    ('Traditional sign dignities', 'Sign dignities'),
+)
+
+
+def foundation_fields(data, labels):
+    fields = []
+    for key, label in labels:
+        value = data.get(key)
+        if isinstance(value, list):
+            value = ', '.join(value)
+        if value:
+            fields.append(f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>')
+    return fields
+
+
+def render_foundations(payload):
+    options = {}
+    for spread in payload['spreads']:
+        for main in spread['cards']:
+            prefix = f'Spread {spread["number"]} · {main["position"]:02}'
+            options[f'{prefix} Main · {main["card"]}'] = main
+            for clarifier in main['clarifiers']:
+                label = f'Clarifier {clarifier["clarifier_number"]} · {clarifier["card"]}'
+                options[f'{prefix} {label}'] = clarifier
+    selection = st.selectbox('Revealed card', tuple(options), key='foundation_card')
+    card = options[selection]
+    data = card['golden_dawn']
+
+    printed = foundation_fields(data, CARD_FIELDS)
+    if 'Decan' in data:
+        printed += foundation_fields(data, (('Direct planet', 'Decan planet'),))
+    span = data.get('Book T zodiac span')
+    if span:
+        limits = ' to '.join(f'{span[edge]["degree"]}° {span[edge]["sign"]}' for edge in ('start', 'end'))
+        printed.append(f'<dt>Court span</dt><dd>{escape(limits)}</dd>')
+    conventional = foundation_fields(data, CONVENTIONAL_FIELDS)
+    st.html(f'<article class="foundation-card"><h3>{escape(card["card"])}</h3>'
+            f'<p class="foundation-title">{escape(data["Golden Dawn"])}</p>'
+            f'<dl>{"".join(printed)}</dl></article>')
+    if conventional:
+        st.html(f'<div class="foundation-card"><h4>Traditional correspondences</h4>'
+                f'<dl>{"".join(conventional)}</dl></div>')
+    if note := data.get('Source note'):
+        st.caption(note)
+    if 'Book T printed key' in data:
+        printed_page, pdf_page = '150–152', 196
+    elif 'Decan' in data:
+        printed_page, pdf_page = '148–149', 194
+    else:
+        printed_page, pdf_page = '147–148', 193
+    sources = [f'[Title table, pp. {printed_page}]({FACSIMILE}#page={pdf_page})']
+    if 'Book T court role' in data:
+        sources.append(f'[Court chapters]({FACSIMILE}#page=205)')
+    if card['card'] == '10 of Wands':
+        sources.append(f'[Printed variant, p. 188]({FACSIMILE}#page=234)')
+    if 'Traditional sign ruler' in data:
+        sources.append('[Tetrabiblos](https://www.gutenberg.org/files/70850/70850-h/70850-h.htm#CHAPTER_I_XX)')
+    st.markdown(' · '.join(sources))
+    st.caption(f'Data version {payload["symbolic_data_version"]}')
+
+
 def render_ai(session):
     st.html('<div class="hermathena-brand"><h1>Hermathena</h1>'
             '<span>Symbolic<br>Inteliggenx</span></div>')
@@ -24,13 +104,7 @@ def render_ai(session):
                         label_visibility='collapsed')
     payload = project_reading(session, language)
     with st.expander('Symbolic foundations · Book T'):
-        for spread in payload['spreads']:
-            for main in spread['cards']:
-                for card in [main, *main['clarifiers']]:
-                    st.text(f'{card["card"]} · Book T\n{card["golden_dawn"]["Golden Dawn"]}')
-        st.caption(f'Data version {payload["symbolic_data_version"]}')
-        st.markdown('[Book T transcription](https://tarot.recursive.eco/pages/book-t.html) · '
-                    '[The Equinox, September 1912](https://archive.org/details/IAPSOP-equinox_v1_n8_1912_Sep)')
+        render_foundations(payload)
     prompt = as_prompt(payload)
     copy_control('Copy for ChatGPT', prompt, primary=True)
     st.link_button('Open ChatGPT', 'https://chatgpt.com/', width='stretch')
