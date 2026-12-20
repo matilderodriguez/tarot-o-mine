@@ -1,8 +1,7 @@
 """Presentation shared by the reading and manual interpretation screens."""
 from html import escape
 from pathlib import Path
-from base64 import b64encode
-from functools import lru_cache
+from urllib.parse import quote
 
 import streamlit as st
 
@@ -132,18 +131,15 @@ def copy_chatgpt_prompt(session_id, prompt, language):
         }
 
 
-@lru_cache(maxsize=78)
-def card_image_source(card_name):
-    filename = Path(CARD_FILES[card_name]).stem + '.webp'
-    path = Path(__file__).resolve().parent / 'static' / 'cards' / filename
-    return 'data:image/webp;base64,' + b64encode(path.read_bytes()).decode('ascii')
-
-
 def image(card, eager=False):
     title = escape(card['card'])
-    source = card_image_source(card['card'])
+    filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp', safe='')
+    # Use the repository's bundled assets via a stable HTTPS URL, avoiding
+    # Streamlit's static path routing and large rerun payloads.
+    source = ('https://raw.githubusercontent.com/matilderodriguez/tarot-o-mine/'
+              '374b0a1d047b2585a7259e98340ae7fcfc174310/static/cards/' + filename)
     return (f'<img src="{source}" alt="{title}" '
-            f'loading="{"eager" if eager else "lazy"}" decoding="async">')
+            'loading="eager" decoding="async">')
 
 
 def card_group(card, position, total, show_position=True):
