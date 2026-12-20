@@ -2,75 +2,38 @@
 
 *Your questions. Your cards. Your intuition.*
 
-An independent digital tarot studio by **Matilde Rodríguez**, combining the symbolism of the Rider–Waite–Smith deck with a Python-based random card engine and a flexible reading experience.
+An independent digital tarot studio by **Matilde Rodríguez**, built around the Rider–Waite–Smith deck. Draw an open spread or start with a question, then explore the same cards in a compact text view or an illustrated view that preserves their printed borders.
 
-**[Launch Tarot o’ Mine](https://tarot-o-mine.streamlit.app/)**
+[Open Tarot o’ Mine on Streamlit](https://tarot-o-mine.streamlit.app/) · [Mobile and desktop screenshots](docs/review/README.md#review)
 
-## Concept
+<a href="docs/review/03-illustrated-3-plus-3-390.png"><img src="docs/review/03-illustrated-3-plus-3-390.png" width="300" alt="Tarot o’ Mine on mobile, showing a main card and its clarifier mounted side by side with their Book T titles"></a>
 
-Tarot o’ Mine is designed around the experience of working with a physical deck: shuffling, cutting, choosing a pile, revealing cards and exploring their relationships through clarifiers and follow-up questions.
+## Draw a reading
 
-The project separates **card selection from interpretation**. Cards are drawn programmatically without AI intervention, while their symbolic interpretation remains open to the reader.
+Enter an optional question and select one of the quick spreads. Each spread starts with a fresh deck of upright cards.
 
-## Reading modes
+| Quick spread | Main cards | Clarifiers |
+| --- | ---: | ---: |
+| Major Arcana · 3+3 | 3 | 1 per main |
+| Full Deck · 3+3 | 3 | 1 per main |
+| Full Deck · 5+10 | 5 | 2 per main |
 
-### Quick Reading
+In **Interactive Reading**, choose the full deck, Major Arcana, or Minor Arcana. Pick a pile or let the app choose, reveal cards at your own pace, and add clarifiers or related follow-up questions. You can draw from unused piles when you need more cards.
 
-A one-tap spread with no question required. Each reading starts with a fresh deck and uses upright cards.
+Switch between **Text** and **Cards** at any point in the same reading. The wordmark returns you to the start, and **Session export** downloads the revealed cards, questions and draw history as JSON. Reading history stays available for the current visit.
 
-| Spread | Main cards | Clarifiers | Total |
-| --- | ---: | ---: | ---: |
-| Major Arcana · 3 + 3 | 3 | 1 per card | 6 |
-| Full Deck · 3 + 3 | 3 | 1 per card | 6 |
-| Full Deck · 5 + 10 | 5 | 2 per card | 15 |
+## Explore with Hermathena
 
-### Interactive Reading
+**Hermathena Symbolic Inteliggenx** prepares an English or Spanish interpretation prompt from your revealed cards. **Symbolic foundations** shows each card’s Book T title, applicable correspondences, and links to the 1912 facsimile.
 
-- Choose the full 78-card deck, 22 Major Arcana or 56 Minor Arcana.
-- Set a question or leave it open; select the number of upright main cards.
-- Shuffle and cut the deck into three piles, choosing one manually or at random.
-- Reveal cards individually or together.
-- Add multiple clarifiers, with optional questions attached to each.
-- Continue with related questions using the remaining cards in the same session.
-- Add unused piles when more cards are needed, without reshuffling the cards already drawn.
-- Switch to a cards-only reading view for uninterrupted visual exploration.
+Select **Copy for ChatGPT**, then **Open ChatGPT** and paste the prompt into a conversation. You can keep the original response in the session and copy a comparison prompt after adding context. Tarot o’ Mine draws the cards in Python and prepares prompts without API credentials. [Hermathena walkthrough](AI_SETUP.md)
 
-## Randomness and session integrity
+## Run this version locally
 
-The selection engine uses Python's `secrets` module as its source of cryptographically strong randomness.
-
-```text
-Select deck → Fisher–Yates shuffle → Three-pile cut → Select pile → Reveal
-```
-
-Quick Reading additionally reshuffles the selected pile before drawing. Interactive readings retain the remaining pile order. Cards are drawn without replacement, so a card cannot recur within the same reading session. All cards in the app are upright.
-
-No language model selects, rearranges or substitutes cards. A fresh session creates a new shuffle. Random selection does not imply predictive accuracy or establish the validity of any interpretation.
-
-## Reading records and AI-assisted interpretation
-
-Each session can be exported as structured JSON, including the questions, main cards, orientations, clarifiers, links between questions and draw history. Unrevealed card identities are excluded from the export.
-
-In **Hermathena Symbolic Inteliggenx**, copy an enriched prompt for the revealed spread and open ChatGPT to paste it. The app requires no OpenAI API key. [Manual interpretation workflow](AI_SETUP.md)
-
-Reading history is temporary and limited to the current visit. Select the wordmark to reset the active reading, or export session JSON for a permanent copy.
-
-## Visual identity
-
-The olive-black console uses phosphor text, condensed type and recessed slide carriers with ivory caption rails. The Text and Cards views share the same reading. Local scans of Pamela Colman Smith’s Rider–Waite–Smith cards (1909–1910) preserve their original printed borders. [Wikimedia Commons scans](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC))
-
-## Technical implementation
-
-- Python — deck management, session logic and JSON export.
-- `secrets` and Fisher–Yates — randomisation and drawing without replacement.
-- Streamlit — interactive interface and temporary session state.
-- Custom CSS — visual presentation.
-- Streamlit Community Cloud — deployment.
-
-### Run locally
+Use Python 3.13 to reproduce the tested setup.
 
 ```sh
-git clone https://github.com/matilderodriguez/tarot-o-mine.git
+git clone --branch feature/retro-hermetic-console https://github.com/matilderodriguez/tarot-o-mine.git
 cd tarot-o-mine
 python -m venv .venv
 source .venv/bin/activate
@@ -78,20 +41,12 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` instead. No OpenAI API key is required to draw cards.
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. Run the test suite with `python -m unittest discover -s tests -v`. The draw audit, mobile checks, and historical source notes are in the [review guide](docs/review/README.md).
 
-See the [review notes and screenshots](docs/review/README.md) for reproduction steps and source details.
+## Credits
 
-## Author
+**Matilde Rodríguez** created Tarot o’ Mine as a project in symbolic systems, interaction design, and algorithmic randomness. The olive console, phosphor text and recessed card carriers frame historical Rider–Waite–Smith illustrations by **Pamela Colman Smith**. [Wikimedia Commons scans](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC))
 
-**Matilde Rodríguez**
-
-An independent creative and technical project exploring symbolic systems, interaction design and algorithmic randomness.
-
----
-
-*Shuffle. Reveal. Explore.*
-
-Tarot o’ Mine is intended for symbolic reflection and personal exploration, not factual prediction or professional advice.
+Tarot o’ Mine is intended for symbolic reflection and personal exploration.
 
 © 2026 Tarot o’ Mine
