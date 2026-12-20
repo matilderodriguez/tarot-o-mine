@@ -4,7 +4,8 @@ from html import escape
 import streamlit as st
 
 from ai_reading import as_prompt, comparison_prompt, project_reading
-from reading_ui import copy_chatgpt_prompt, copy_control, image
+from reading_ui import card_group, copy_chatgpt_prompt, copy_control
+from user_guide import show_user_guide
 
 
 FACSIMILE = ('https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/'
@@ -87,18 +88,17 @@ def render_foundations(payload):
     st.caption(f'Data version {payload["symbolic_data_version"]}')
 
 
-def render_ai(session):
+def render_ai(session, on_back, on_reset):
     st.html('<div class="hermathena-brand"><h1>Hermathena</h1>'
             '<span>Symbolic<br>Inteliggenx</span></div>')
-    first = next((spread['cards'][0] for spread in session['questions'] if spread['cards']), None)
-    if first is None:
+    revealed_spreads = [spread for spread in session['questions'] if spread['cards']]
+    if not revealed_spreads:
         return
-    pair = [first, *first['clarifiers'][:1]]
-    names = '<br>/ <br>'.join(escape(card['card']) for card in pair)
-    st.html('<div class="hermathena-pair">' + ''.join(image(card, eager=True) for card in pair)
-            + f'<p>{names}</p></div>')
-    st.html('<div class="hermathena-intro"><h2>Read the revealed spread</h2>'
-            '<p>Copy the prompt, then open ChatGPT and paste it into a new conversation.</p></div>')
+    revealed_count = sum(1 + len(card['clarifiers'])
+                         for spread in revealed_spreads for card in spread['cards'])
+    card_label = 'card' if revealed_count == 1 else 'cards'
+    st.html('<p class="hermathena-spread-count">'
+            f'Current reading · {revealed_count} revealed {card_label}</p>')
     st.session_state.setdefault('tarot_ai_language',
                                 st.session_state.get('interpretation_language', 'English'))
     language = st.radio('Interpretation language', ['English', 'Spanish'],
@@ -106,11 +106,15 @@ def render_ai(session):
                         label_visibility='collapsed')
     st.session_state.interpretation_language = language
     payload = project_reading(session, language)
-    with st.expander('Symbolic foundations · Book T'):
-        render_foundations(payload)
     prompt = as_prompt(payload)
     copy_chatgpt_prompt(session['id'], prompt, language)
-    st.link_button('Open ChatGPT', 'https://chatgpt.com/', width='stretch')
+    with st.container(key='hermathena_navigation', horizontal=True, vertical_alignment='center'):
+        st.button('Back to reading', on_click=on_back)
+        if st.button('User Guide', key='hermathena_guide'):
+            show_user_guide()
+        st.button('TAROT O’ MINE', key='brand', on_click=on_reset)
+    with st.expander('Symbolic foundations · Book T'):
+        render_foundations(payload)
     with st.expander('Compare with additional context'):
         snapshot = st.session_state.get('context_snapshot')
         if not snapshot or snapshot['session_id'] != session['id']:
@@ -133,3 +137,12 @@ def render_ai(session):
             context = st.text_area('Additional context')
             if context.strip():
                 copy_control('Copy comparison prompt', comparison_prompt(snapshot, context))
+
+    with st.container(key='hermathena_spread'):
+        for spread in revealed_spreads:
+            if len(revealed_spreads) > 1:
+                st.caption(f'Spread {spread["id"]}')
+            if spread['question']:
+                st.html(f'<p class="question-line">{escape(spread["question"])}</p>')
+            for position, card in enumerate(spread['cards'], 1):
+                card_group(card, position, spread['count'])

@@ -10,6 +10,8 @@ An independent digital tarot studio by **Matilde Rodríguez**, built around the 
 
 ## Draw a reading
 
+Open **User Guide** for step-by-step instructions in English or Spanish.
+
 Enter an optional question and select one of the quick spreads. Each spread starts with a fresh deck of upright cards.
 
 | Quick spread | Main cards | Clarifiers |
@@ -26,7 +28,7 @@ Switch between **Text** and **Cards** at any point in the same reading. The word
 
 **Hermathena Symbolic Inteliggenx** prepares an English or Spanish interpretation prompt from your revealed cards. **Symbolic foundations** shows each card’s Book T title, applicable correspondences, and links to the 1912 facsimile.
 
-Select **Copy for ChatGPT**, then **Open ChatGPT** and paste the prompt into a conversation. You can keep the original response in the session and copy a comparison prompt after adding context. Tarot o’ Mine draws the cards in Python and prepares prompts without API credentials. [Hermathena walkthrough](AI_SETUP.md)
+Hermathena displays the complete revealed spread from your current reading. Select **Copy & Open ChatGPT**, then paste and send the prompt in the ChatGPT tab. You can keep the original response in the session and copy a comparison prompt after adding context. Tarot o’ Mine draws the cards in Python and prepares prompts without API credentials. [Hermathena walkthrough](AI_SETUP.md)
 
 ## Run this version locally
 

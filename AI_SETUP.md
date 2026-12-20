@@ -1,10 +1,11 @@
 # Hermathena Symbolic Inteliggenx
 
 Draw or reveal a card, open **Hermathena**, and choose English or Spanish. The selected language stays active for the visit when you move between the spread and Hermathena.
-**Copy for ChatGPT** copies a prompt with the revealed cards, their positions,
-clarifiers and questions. If clipboard access is unavailable, the app selects
-the complete prompt for manual copying. Select **Open ChatGPT** and paste the
-prompt into a new conversation.
+Hermathena displays all the revealed cards from the reading you have open,
+with each main card grouped with its clarifiers. **Copy & Open ChatGPT**
+copies the prompt and opens ChatGPT in a new tab. Paste and send the prompt
+there. If clipboard access is unavailable, the app selects the prompt for
+manual copying and offers a link to ChatGPT.
 
 The app prepares the prompt locally and the interpretation happens in ChatGPT
 after you submit it there. The Streamlit interface makes zero OpenAI API

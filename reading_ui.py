@@ -9,20 +9,24 @@ from card_art import CARD_FILES
 from golden_dawn import CORRESPONDENCES
 
 COPY_HANDLER = """
-async function copyFrom(box) {
+function selectForManualCopy(box) {
     const status = box.querySelector('[role=status]');
     const fallback = box.querySelector('details');
     const field = box.querySelector('textarea');
+    fallback.classList.add('is-visible');
+    fallback.open = true;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    status.textContent = 'Use your device’s Copy command on the selected text.';
+}
+
+async function copyFrom(box) {
     try {
-        await navigator.clipboard.writeText(field.value);
-        status.textContent = 'Copied.';
+        await navigator.clipboard.writeText(box.querySelector('textarea').value);
+        box.querySelector('[role=status]').textContent = 'Copied.';
     } catch {
-        fallback.classList.add('is-visible');
-        fallback.open = true;
-        field.focus();
-        field.select();
-        field.setSelectionRange(0, field.value.length);
-        status.textContent = 'Use your device’s Copy command on the selected text.';
+        selectForManualCopy(box);
     }
 }
 """
@@ -64,21 +68,44 @@ COPY_MARKUP = (
 
 CHATGPT_COPY = st.components.v2.component(
     'tarot_prompt_copy',
-    html=COPY_MARKUP.format(style=' copy-primary', label='Copy for ChatGPT', value=''),
+    html=COPY_MARKUP.format(style=' copy-primary', label='Copy &amp; Open ChatGPT', value='')
+         + '<a class="chatgpt-fallback-link" href="https://chatgpt.com/" '
+           'target="_blank" rel="noopener noreferrer" hidden>Open ChatGPT</a>',
     js=COPY_HANDLER + """
     export default function({data, parentElement, setTriggerValue}) {
         const box = parentElement.querySelector('.copy-primary');
         const field = box.querySelector('textarea');
+        const status = box.querySelector('[role=status]');
+        const link = parentElement.querySelector('.chatgpt-fallback-link');
         if (field.value !== data.prompt) {
             field.value = data.prompt;
-            box.querySelector('[role=status]').textContent = '';
+            status.textContent = '';
             const fallback = box.querySelector('details');
             fallback.classList.remove('is-visible');
             fallback.open = false;
+            link.hidden = true;
         }
+
         box.querySelector('button').onclick = async () => {
-            await copyFrom(box);
+            let chat;
+            try {
+                // Both operations must start in the original click for Safari.
+                const copying = navigator.clipboard.writeText(field.value);
+                chat = window.open('about:blank', '_blank');
+                if (chat) chat.opener = null;
+                await copying;
+            } catch {
+                chat?.close();
+                selectForManualCopy(box);
+                link.hidden = false;
+                setTriggerValue('prepared', data);
+                return;
+            }
+
+            status.textContent = 'Copied. Paste the prompt in ChatGPT.';
             setTriggerValue('prepared', data);
+            if (chat && !chat.closed) chat.location.replace(link.href);
+            else link.hidden = false;
         };
     }
     """,

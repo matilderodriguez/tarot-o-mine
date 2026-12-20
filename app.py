@@ -10,6 +10,7 @@ from ai_ui import render_ai
 from engine import (DECKS, add_other_piles, add_question, clarify, draw_main,
                     export_session, new_session, pending, quick_reading, select_pile)
 from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines
+from user_guide import show_user_guide
 
 st.set_page_config(page_title='Tarot o’ Mine', page_icon='✦', layout='centered')
 visuals = Path(__file__).parent / 'visuals'
@@ -118,6 +119,8 @@ if screen == 'home':
         st.error(error)
     with st.container(key='interactive_entry'):
         st.button('Interactive Reading', on_click=start_interactive_setup)
+    if st.button('User Guide', key='home_guide'):
+        show_user_guide()
 elif screen == 'setup':
     st.subheader('Interactive Reading', anchor=False)
     kind = st.radio('Deck', list(DECKS), horizontal=True)
@@ -141,10 +144,7 @@ elif s['selected_pile'] is None:
         if st.button(f'Pile {i+1} · {size} cards', key=f'pile{i}', width='stretch'):
             action(select_pile, s, i)
 elif screen == 'hermathena':
-    render_ai(s)
-    with st.container(key='hermathena_navigation', horizontal=True, vertical_alignment='center'):
-        st.button('Back to reading', on_click=go, args=('reading',))
-        st.button('TAROT O’ MINE', key='brand', on_click=reset)
+    render_ai(s, on_back=lambda: go('reading'), on_reset=reset)
 else:
     quick = s.get('mode') == 'quick'
     illustrated = state.reading_view == 'Cards'

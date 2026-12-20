@@ -26,7 +26,7 @@ def check_layout(page):
 
 def capture(page, output, name, full=False):
     page.evaluate('document.fonts.ready')
-    images = page.locator('.aperture img, .hermathena-pair img')
+    images = page.locator('.aperture img')
     for card in images.all():
         card.scroll_into_view_if_needed()
         card.evaluate('img => img.decode()')
@@ -39,6 +39,32 @@ def capture(page, output, name, full=False):
     page.screenshot(path=output / f'{name}.png', animations='disabled')
     if full:
         page.set_viewport_size(original_size)
+
+
+def copy_and_open_chatgpt(page, touch=False):
+    with page.expect_popup() as opened:
+        control = button(page, 'Copy & Open ChatGPT')
+        if touch:
+            control.tap()
+        else:
+            control.click()
+    popup = opened.value
+    popup.wait_for_url('https://chatgpt.com/')
+    popup.close()
+    expect(page.locator('.copy-primary [role=status]')).to_have_text(
+        'Copied. Paste the prompt in ChatGPT.')
+    expect(page.get_by_role('link', name='Open ChatGPT')).to_have_count(0)
+
+
+def verify_guide(page, output):
+    button(page, 'User Guide').click()
+    guide = page.get_by_role('dialog', name='User Guide')
+    expect(guide).to_be_visible()
+    guide.get_by_text('Español', exact=True).click()
+    expect(guide).to_contain_text('Se abre la misma tirada con todas las cartas reveladas.')
+    page.screenshot(path=output / '17-user-guide-390.png', animations='disabled')
+    guide.get_by_role('button', name='Cerrar guía').click()
+    expect(guide).to_have_count(0)
 
 
 def verify_foundations(page, payload, output):
@@ -118,6 +144,7 @@ def verify_pinned_controls(page, output):
 
 def verify_mobile(context, url, output):
     context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    context.route('https://chatgpt.com/', lambda route: route.fulfill(body='ChatGPT destination'))
     page = context.new_page()
     off_origin = []
     errors = []
@@ -135,6 +162,7 @@ def verify_mobile(context, url, output):
     for label in ('Major Arcana · 3+3', 'Full Deck · 3+3', 'Full Deck · 5+10', 'Interactive Reading'):
         assert button(page, label).bounding_box()['height'] >= 44
     capture(page, output, '01-home-390')
+    verify_guide(page, output)
 
     readings = []
     for label in ('Major Arcana · 3+3', 'Full Deck · 3+3', 'Full Deck · 5+10'):
@@ -166,17 +194,22 @@ def verify_mobile(context, url, output):
             verify_pinned_controls(page, output)
             button(page, 'Hermathena').click()
             expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
-            expect(page.locator('.aperture img')).to_have_count(0)
+            artworks = page.locator('.st-key-hermathena_spread .aperture img')
+            expect(artworks).to_have_count(15)
+            expect(page.get_by_text('Current reading · 15 revealed cards')).to_be_visible()
             capture(page, output, '06-hermathena-390')
-            button(page, 'Copy for ChatGPT').click()
-            expect(page.locator('.copy-primary [role=status]')).to_have_text('Copied.')
+            copy_and_open_chatgpt(page)
             prompt = page.evaluate('navigator.clipboard.readText()')
             payload = json.loads(prompt.split('Revealed spread data (JSON):\n', 1)[1])
             assert payload['language'] == 'English'
-            assert len(payload['spreads'][0]['cards']) == 5
+            mains = payload['spreads'][0]['cards']
+            assert len(mains) == 5
+            assert artworks.evaluate_all('imgs => imgs.map(img => img.alt)') == [
+                card['card'] for main in mains for card in [main, *main['clarifiers']]
+            ]
             verify_foundations(page, payload, output)
-            expect(page.get_by_role('link', name='Open ChatGPT')).to_have_attribute('href', 'https://chatgpt.com/')
             button(page, 'Back to reading').click()
+            expect(page.locator('.st-key-hermathena_spread')).to_have_count(0)
             expect(page.locator('.aperture img')).to_have_count(15)
         page.locator('.st-key-reading_controls').get_by_role('button', name='TAROT O’ MINE').click()
         expect(question).to_have_value('')
@@ -226,8 +259,8 @@ def verify_mobile(context, url, output):
     view(page, 'Text')
     expect(page.locator('.terminal')).to_contain_text(clarifying_question)
     button(page, 'Hermathena').click()
-    button(page, 'Copy for ChatGPT').click()
-    expect(page.locator('.copy-primary [role=status]')).to_have_text('Copied.')
+    expect(page.locator('.st-key-hermathena_spread .aperture img')).to_have_count(2)
+    copy_and_open_chatgpt(page)
     prompt = page.evaluate('navigator.clipboard.readText()')
     payload = json.loads(prompt.split('Revealed spread data (JSON):\n', 1)[1])
     assert len(payload['spreads'][0]['cards']) == 1
@@ -243,6 +276,7 @@ def verify_mobile(context, url, output):
     button(page, 'Back to reading').click()
     button(page, 'Reveal all 1').click()
     expect(page.locator('.terminal')).to_contain_text('03')
+    expect(page.get_by_test_id('stApp')).to_have_attribute('data-test-script-state', 'notRunning')
     page.get_by_text('Ask a follow-up question', exact=True).click()
     page.get_by_role('textbox', name='Follow-up question (optional)').fill('What follows?')
     button(page, 'Add question').click()
@@ -269,17 +303,19 @@ def verify_desktop(browser, url, output):
     capture(page, output, '08-illustrated-desktop')
     button(page, 'Hermathena').click()
     expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
-    expect(page.locator('.aperture img')).to_have_count(0)
+    expect(page.locator('.st-key-hermathena_spread .aperture img')).to_have_count(6)
     capture(page, output, '10-hermathena-desktop')
-    button(page, 'Copy for ChatGPT').click()
-    field = page.get_by_role('textbox', name='Copy for ChatGPT text')
+    button(page, 'Copy & Open ChatGPT').click()
+    field = page.get_by_role('textbox', name='Copy & Open ChatGPT text')
     expect(field).to_be_visible()
     assert field.evaluate('el => el.selectionEnd - el.selectionStart === el.value.length')
     expect(page.get_by_text('Use your device’s Copy command', exact=False)).to_be_visible()
+    expect(page.get_by_role('link', name='Open ChatGPT')).to_have_attribute('href', 'https://chatgpt.com/')
 
 
 def verify_webkit(browser, device, url, output):
     context = browser.new_context(**device)
+    context.route('https://chatgpt.com/', lambda route: route.fulfill(body='ChatGPT destination'))
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -295,12 +331,10 @@ def verify_webkit(browser, device, url, output):
     capture(page, output, '12-illustrated-webkit-390')
     button(page, 'Hermathena').tap()
     expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
-    expect(page.locator('.aperture img')).to_have_count(0)
+    expect(page.locator('.st-key-hermathena_spread .aperture img')).to_have_count(6)
     capture(page, output, '13-hermathena-webkit-390')
-    button(page, 'Copy for ChatGPT').tap()
-    status = page.locator('.copy-primary [role=status]')
-    expect(status).not_to_be_empty()
-    print(f'WebKit clipboard after direct touch: {status.inner_text()}')
+    copy_and_open_chatgpt(page, touch=True)
+    print('WebKit: direct touch copied the prompt and opened ChatGPT.')
     assert not errors, errors
     button(page, 'TAROT O’ MINE').tap()
     button(page, 'Full Deck · 5+10').tap()
@@ -318,8 +352,8 @@ def verify_webkit(browser, device, url, output):
     page.goto(url)
     button(page, 'Major Arcana · 3+3').tap()
     button(page, 'Hermathena').tap()
-    button(page, 'Copy for ChatGPT').tap()
-    field = page.get_by_role('textbox', name='Copy for ChatGPT text')
+    button(page, 'Copy & Open ChatGPT').tap()
+    field = page.get_by_role('textbox', name='Copy & Open ChatGPT text')
     expect(field).to_be_visible()
     assert field.evaluate('el => el.selectionEnd - el.selectionStart === el.value.length')
     expect(page.locator('.copy-primary [role=status]')).to_contain_text('Copy command')
@@ -346,7 +380,7 @@ def verify_narrow(browser, device, url):
             assert bounds['height'] >= 44 and bounds['y'] + bounds['height'] <= toolbar['y'] + toolbar['height']
         button(page, 'Hermathena').tap()
         expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
-        expect(page.locator('.aperture img')).to_have_count(0)
+        expect(page.locator('.st-key-hermathena_spread .aperture img')).to_have_count(6)
         check_layout(page)
 
 
