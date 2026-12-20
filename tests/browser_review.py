@@ -1,4 +1,4 @@
-"""Run against the Streamlit server. Requires Playwright and local Chromium."""
+"""Run against Streamlit. Requires Playwright and Chromium or WebKit."""
 import argparse
 import json
 from pathlib import Path
@@ -168,20 +168,65 @@ def verify_desktop(browser, url, output):
     expect(page.get_by_text('Use your device’s Copy command', exact=False)).to_be_visible()
 
 
+def verify_webkit(browser, device, url, output):
+    context = browser.new_context(**device)
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(url)
+    button(page, 'Full Deck · 3+3').wait_for()
+    capture(page, output, '11-home-webkit-390')
+    question = page.get_by_role('textbox', name='Question (optional)')
+    question.fill('What should I pay attention to?')
+    button(page, 'Full Deck · 3+3').tap()
+    expect(page.locator('.terminal')).to_contain_text('What should I pay attention to?')
+    view(page, 'Cards')
+    expect(page.locator('.aperture img')).to_have_count(6)
+    capture(page, output, '12-illustrated-webkit-390')
+    button(page, 'Hermathena').tap()
+    expect(page.get_by_role('heading', name='Hermathena')).to_be_visible()
+    capture(page, output, '13-hermathena-webkit-390')
+    button(page, 'Copy for ChatGPT').tap()
+    status = page.locator('.copy-primary [role=status]')
+    expect(status).not_to_be_empty()
+    print(f'WebKit clipboard after direct touch: {status.inner_text()}')
+    assert not errors, errors
+    context.close()
+
+    fallback = browser.new_context(**device)
+    page = fallback.new_page()
+    page.add_init_script("Object.defineProperty(navigator, 'clipboard', {get: () => undefined})")
+    page.goto(url)
+    button(page, 'Major Arcana · 3+3').tap()
+    button(page, 'Hermathena').tap()
+    button(page, 'Copy for ChatGPT').tap()
+    field = page.get_by_role('textbox', name='Copy for ChatGPT text')
+    expect(field).to_be_visible()
+    assert field.evaluate('el => el.selectionEnd - el.selectionStart === el.value.length')
+    expect(page.locator('.copy-primary [role=status]')).to_contain_text('Copy command')
+    check_layout(page)
+    fallback.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:3000')
     parser.add_argument('--chromium', default='/usr/bin/chromium')
+    parser.add_argument('--webkit', nargs='?', const='',
+                        help='Run iPhone-size WebKit checks with an optional executable path')
     parser.add_argument('--output', type=Path, default=Path('docs/review'))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=args.chromium)
         mobile = pw.devices['iPhone 13'].copy()
         mobile.update(viewport={'width': 390, 'height': 844}, device_scale_factor=1)
-        verify_mobile(browser.new_context(**mobile), args.url, args.output)
-        verify_desktop(browser, args.url, args.output)
-        browser.close()
+        if args.webkit is not None:
+            with pw.webkit.launch(executable_path=args.webkit or None) as browser:
+                verify_webkit(browser, mobile, args.url, args.output)
+        else:
+            with pw.chromium.launch(executable_path=args.chromium) as browser:
+                verify_mobile(browser.new_context(**mobile), args.url, args.output)
+                verify_desktop(browser, args.url, args.output)
 
 
 if __name__ == '__main__':

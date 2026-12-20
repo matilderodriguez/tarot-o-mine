@@ -49,6 +49,35 @@ class SymbolicDataTest(unittest.TestCase):
         self.assertEqual(CORRESPONDENCES['The Emperor']['Traditional sign ruler'], 'Mars')
         self.assertNotIn('Direct planet', CORRESPONDENCES['The Emperor'])
 
+    def test_court_chapter_spans_and_printed_world_variant(self):
+        # The Equinox I(8), Book T, chapters V–XX. RWS labels in chapter order.
+        expected = (
+            ('Knight of Wands', 'Scorpio', 'Sagittarius'),
+            ('Queen of Wands', 'Pisces', 'Aries'),
+            ('King of Wands', 'Cancer', 'Leo'),
+            ('Knight of Cups', 'Aquarius', 'Pisces'),
+            ('Queen of Cups', 'Gemini', 'Cancer'),
+            ('King of Cups', 'Libra', 'Scorpio'),
+            ('Knight of Swords', 'Taurus', 'Gemini'),
+            ('Queen of Swords', 'Virgo', 'Libra'),
+            ('King of Swords', 'Capricorn', 'Aquarius'),
+            ('Knight of Pentacles', 'Leo', 'Virgo'),
+            ('Queen of Pentacles', 'Sagittarius', 'Capricorn'),
+            ('King of Pentacles', 'Aries', 'Taurus'),
+        )
+        self.assertEqual(len([v for v in CORRESPONDENCES.values() if 'Book T zodiac span' in v]), 12)
+        for card, start, end in expected:
+            with self.subTest(card=card):
+                self.assertEqual(CORRESPONDENCES[card]['Book T zodiac span'], {
+                    'start': {'sign': start, 'degree': 20},
+                    'end': {'sign': end, 'degree': 20},
+                })
+        for suit in ('Wands', 'Cups', 'Swords', 'Pentacles'):
+            page = CORRESPONDENCES[f'Page of {suit}']
+            self.assertIn('North Pole', page['Book T celestial region'])
+            self.assertNotIn('Book T zodiac span', page)
+        self.assertIn('Vau', CORRESPONDENCES['10 of Wands']['Source note'])
+
     def test_projected_hints_exclude_hidden_and_comparison_preserves_original(self):
         session = {'remaining': ['The Moon'], 'questions': [
             dict(id=1, question='', parent=None, count=2, cards=[

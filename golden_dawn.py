@@ -121,13 +121,30 @@ COURT_ROLES = {
 }
 
 
+# Book T court chapters V–XX, pp. 159–173. A pair of signs denotes
+# the last decan of the first sign and first two decans of the second.
+# Rank keys are the RWS display names used elsewhere in this module.
+COURT_SPANS = {
+    "Wands": {"Knight": ("Scorpio", "Sagittarius"), "Queen": ("Pisces", "Aries"),
+              "King": ("Cancer", "Leo")},
+    "Cups": {"Knight": ("Aquarius", "Pisces"), "Queen": ("Gemini", "Cancer"),
+             "King": ("Libra", "Scorpio")},
+    "Swords": {"Knight": ("Taurus", "Gemini"), "Queen": ("Virgo", "Libra"),
+               "King": ("Capricorn", "Aquarius")},
+    "Pentacles": {"Knight": ("Leo", "Virgo"), "Queen": ("Sagittarius", "Capricorn"),
+                  "King": ("Aries", "Taurus")},
+}
 
-SYMBOLIC_VERSION = "book-t-1912.1"
+
+
+SYMBOLIC_VERSION = "book-t-1912.2"
 SOURCES = {
     "Book T": {
         "edition": "The Equinox I(8), September 1912, pp. 143–210",
         "transcription": "https://tarot.recursive.eco/pages/book-t.html",
         "scan": "https://archive.org/details/IAPSOP-equinox_v1_n8_1912_Sep",
+        "court scope": "Chapters V–XX, normalized to sign-relative degree bounds",
+        "world scope": "World names are the conventional suit mapping; the card chapters generally use letters of the Name",
     },
     "Traditional astrology": {
         "reference": "Ptolemy, Tetrabiblos I, J. M. Ashmand translation, chapters XIV, XX and XXII",
@@ -159,6 +176,7 @@ TITLE_NOTES = {
     "Justice": "Book T prints VIII in the title table. The RWS image is XI.",
     "Judgement": "The table gives Spirit. Fire is a traditional supplementary attribution.",
     "The World": "Book T calls this The Universe. Its table gives Saturn; Earth is supplementary.",
+    "10 of Wands": "Chapter XXXV prints Malkuth of Vau, while the conventional Wands mapping is Yod / Atziluth. Treat the world field as a convention and preserve the printed discrepancy.",
     "7 of Cups": "Illusionary Success is the wording of this Book T table.",
     "Page of Pentacles": "The chapter heading omits both articles; other presentations add them.",
 }
@@ -177,6 +195,7 @@ def sign_attribution(sign, planet=None):
     fields["Direct planet"] = planet
     fields["Traditional sign dignities"] = [name for name, ruler in candidates.items() if planet == ruler]
     return fields
+
 
 def build_correspondences():
     """Construct metadata independently of the random draw."""
@@ -221,13 +240,21 @@ def build_correspondences():
                 **sign_attribution(sign, planet),
             }
         for rank, (role, subelement, letter) in COURT_ROLES.items():
-            data[f"{rank} of {suit}"] = {
+            court = data[f"{rank} of {suit}"] = {
                 "Golden Dawn": COURT_TITLES[suit][rank],
                 "Book T court role": role,
                 "Elemental attribution": f"{subelement} of {element}",
                 "Tetragrammaton": letter,
                 "Element": element, "Court subelement": subelement,
             }
+            if rank == "Page":
+                court["Book T celestial region"] = "One quadrant around the North Pole"
+            else:
+                start_sign, end_sign = COURT_SPANS[suit][rank]
+                court["Book T zodiac span"] = {
+                    "start": {"sign": start_sign, "degree": 20},
+                    "end": {"sign": end_sign, "degree": 20},
+                }
     for card, note in TITLE_NOTES.items():
         data[card]["Source note"] = note
     return data
