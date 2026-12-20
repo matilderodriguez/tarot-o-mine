@@ -1,7 +1,8 @@
 """Presentation shared by the reading and manual interpretation screens."""
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
+from base64 import b64encode
+from functools import lru_cache
 
 import streamlit as st
 
@@ -131,10 +132,17 @@ def copy_chatgpt_prompt(session_id, prompt, language):
         }
 
 
+@lru_cache(maxsize=78)
+def card_image_source(card_name):
+    filename = Path(CARD_FILES[card_name]).stem + '.webp'
+    path = Path(__file__).resolve().parent / 'static' / 'cards' / filename
+    return 'data:image/webp;base64,' + b64encode(path.read_bytes()).decode('ascii')
+
+
 def image(card, eager=False):
     title = escape(card['card'])
-    filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp')
-    return (f'<img src="./app/static/cards/{filename}" alt="{title}" '
+    source = card_image_source(card['card'])
+    return (f'<img src="{source}" alt="{title}" '
             f'loading="{"eager" if eager else "lazy"}" decoding="async">')
 
 
