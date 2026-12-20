@@ -76,10 +76,10 @@ def verify_export(page, clarifier_question):
 
 def verify_comparison(page, original_prompt):
     page.get_by_text('Compare with additional context', exact=True).click()
+    expect(page.get_by_text('The comparison uses your last prepared prompt', exact=False)).to_be_visible()
     original = 'Original symbolic response.\nA second line.'
     page.get_by_role('textbox', name='Original ChatGPT response').fill(original)
     button(page, 'Save original').click()
-    page.get_by_text('Spanish', exact=True).click()
     context = page.get_by_role('textbox', name='Additional context')
     context.fill('Only a short trip is being considered.')
     context.blur()
@@ -210,9 +210,14 @@ def verify_mobile(context, url, output):
     assert payload['spreads'][0]['question'] == 'What shapes the next step?'
     assert payload['spreads'][0]['cards'][0]['clarifiers'][0]['question'] == clarifying_question
     assert '"remaining"' not in prompt and '"piles"' not in prompt
+    button(page, 'Back to reading').click()
+    button(page, 'Reveal card 2').click()
+    expect(page.locator('.terminal')).to_contain_text('1 main card pending')
+    button(page, 'Hermathena').click()
+    page.get_by_text('Spanish', exact=True).click()
     verify_comparison(page, prompt)
     button(page, 'Back to reading').click()
-    button(page, 'Reveal all 2').click()
+    button(page, 'Reveal all 1').click()
     expect(page.locator('.terminal')).to_contain_text('03')
     page.get_by_text('Ask a follow-up question', exact=True).click()
     page.get_by_role('textbox', name='Follow-up question (optional)').fill('What follows?')
@@ -286,6 +291,9 @@ def verify_webkit(browser, device, url, output):
     expect(field).to_be_visible()
     assert field.evaluate('el => el.selectionEnd - el.selectionStart === el.value.length')
     expect(page.locator('.copy-primary [role=status]')).to_contain_text('Copy command')
+    page.get_by_text('Spanish', exact=True).tap()
+    page.get_by_text('Compare with additional context', exact=True).tap()
+    expect(page.get_by_text('The comparison uses your last prepared prompt', exact=False)).to_be_visible()
     check_layout(page)
     fallback.close()
 

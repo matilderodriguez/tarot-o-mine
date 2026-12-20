@@ -50,7 +50,7 @@ def reset():
     archive()
     state.reading = None
     state.screen = 'home'
-    for key in ('question', 'setup_question', 'view', 'reading_view', 'quick_error', 'context_snapshot'):
+    for key in ('question', 'setup_question', 'view', 'reading_view', 'quick_error', 'context_snapshot', 'prepared_prompt'):
         state.pop(key, None)
 
 

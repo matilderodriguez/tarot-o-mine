@@ -8,15 +8,8 @@ import streamlit as st
 from card_art import CARD_FILES
 from golden_dawn import CORRESPONDENCES
 
-COPY_SCRIPT = """
-<script>
-(() => {
-if (window.tarotCopyReady) return;
-window.tarotCopyReady = true;
-document.addEventListener('click', async (event) => {
-    const button = event.target.closest('.copy-control button');
-    if (!button) return;
-    const box = button.closest('.copy-control');
+COPY_HANDLER = """
+async function copyFrom(box) {
     const status = box.querySelector('[role=status]');
     const fallback = box.querySelector('details');
     const field = box.querySelector('textarea');
@@ -31,21 +24,72 @@ document.addEventListener('click', async (event) => {
         field.setSelectionRange(0, field.value.length);
         status.textContent = 'Use your device’s Copy command on the selected text.';
     }
+}
+"""
+
+COPY_SCRIPT = """
+<script>
+(() => {
+if (window.tarotCopyReady) return;
+window.tarotCopyReady = true;
+""" + COPY_HANDLER + """
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('.copy-control:not(.copy-primary) button');
+    if (button) copyFrom(button.closest('.copy-control'));
 });
 })();
 </script>
 """
 
+COPY_MARKUP = (
+    '<div class="copy-control{style}"><button type="button">{label}'
+    '<span aria-hidden="true" class="copy-icon">⧉</span></button>'
+    '<span role="status" aria-live="polite"></span>'
+    '<details class="copy-fallback"><summary>Copy manually</summary>'
+    '<textarea readonly aria-label="{label} text">\n{value}</textarea>'
+    '</details></div>'
+)
 
-def copy_control(label, value, primary=False):
-    style = ' copy-primary' if primary else ''
-    st.html(
-        f'<div class="copy-control{style}"><button type="button">{escape(label)}<span aria-hidden="true" class="copy-icon">⧉</span></button>'
-        '<span role="status" aria-live="polite"></span>'
-        '<details class="copy-fallback"><summary>Copy manually</summary>'
-        f'<textarea readonly aria-label="{escape(label)} text">\n{escape(value)}</textarea>'
-        '</details></div>',
-    )
+CHATGPT_COPY = st.components.v2.component(
+    'tarot_prompt_copy',
+    html=COPY_MARKUP.format(style=' copy-primary', label='Copy for ChatGPT', value=''),
+    js=COPY_HANDLER + """
+    export default function({data, parentElement, setTriggerValue}) {
+        const box = parentElement.querySelector('.copy-primary');
+        const field = box.querySelector('textarea');
+        if (field.value !== data.prompt) {
+            field.value = data.prompt;
+            box.querySelector('[role=status]').textContent = '';
+            const fallback = box.querySelector('details');
+            fallback.classList.remove('is-visible');
+            fallback.open = false;
+        }
+        box.querySelector('button').onclick = async () => {
+            await copyFrom(box);
+            setTriggerValue('prepared', data);
+        };
+    }
+    """,
+    isolate_styles=False,
+)
+
+
+def copy_control(label, value):
+    st.html(COPY_MARKUP.format(style='', label=escape(label), value=escape(value)))
+
+
+def copy_chatgpt_prompt(session_id, prompt, language):
+    submitted = CHATGPT_COPY(
+        key='chatgpt_prompt_copy',
+        data=dict(session_id=session_id, prompt=prompt, language=language),
+        on_prepared_change=lambda: None,
+    ).prepared
+    if (isinstance(submitted, dict) and submitted.get('session_id') == session_id
+            and isinstance(submitted.get('prompt'), str)
+            and submitted.get('language') in ('English', 'Spanish')):
+        st.session_state.prepared_prompt = {
+            'session_id': session_id, 'prompt': submitted['prompt'], 'language': submitted['language'],
+        }
 
 
 def image(card, eager=False):

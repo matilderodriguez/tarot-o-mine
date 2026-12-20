@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 
 from ai_reading import as_prompt, comparison_prompt, project_reading
-from reading_ui import copy_control, image
+from reading_ui import copy_chatgpt_prompt, copy_control, image
 
 
 FACSIMILE = ('https://archive.org/download/IAPSOP-equinox_v1_n8_1912_Sep/'
@@ -109,19 +109,22 @@ def render_ai(session):
     with st.expander('Symbolic foundations · Book T'):
         render_foundations(payload)
     prompt = as_prompt(payload)
-    copy_control('Copy for ChatGPT', prompt, primary=True)
+    copy_chatgpt_prompt(session['id'], prompt, language)
     st.link_button('Open ChatGPT', 'https://chatgpt.com/', width='stretch')
     with st.expander('Compare with additional context'):
         snapshot = st.session_state.get('context_snapshot')
         if not snapshot or snapshot['session_id'] != session['id']:
+            prepared = st.session_state.get('prepared_prompt')
+            if not prepared or prepared['session_id'] != session['id']:
+                prepared = dict(session_id=session['id'], prompt=prompt, language=language)
             st.caption('Save the original ChatGPT response for this visit before adding context.')
+            if prepared['prompt'] != prompt:
+                st.caption('The comparison uses your last prepared prompt, which differs from the current spread or language.')
             with st.form('save_original'):
                 original = st.text_area('Original ChatGPT response')
                 if st.form_submit_button('Save original'):
                     if original.strip():
-                        st.session_state.context_snapshot = dict(
-                            session_id=session['id'], original=original,
-                            prompt=prompt, language=language)
+                        st.session_state.context_snapshot = dict(prepared, original=original)
                         st.rerun()
                     st.error('Paste the original response first.')
         else:

@@ -12,8 +12,11 @@ requests and uses no API credentials.
 
 To compare the original with additional context, paste and save the original
 response under **Compare with additional context**, enter the new context and
-copy the comparison prompt. The saved response and its original spread prompt
-stay fixed for the active reading during this visit. A wordmark reset clears
+copy the comparison prompt. Hermathena remembers the exact last prompt copied or opened for manual copying
+within the active reading. Saving the response pairs it with that prompt, even
+if more cards have since been revealed or the interpretation language changed.
+The saved response and its prompt stay fixed for the active reading during this
+visit. A wordmark reset clears
 the active comparison; the reading remains in visit history.
 
 The prompt uses historical card metadata and symbolic comparison. It is not a
