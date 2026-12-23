@@ -32,6 +32,9 @@ state.setdefault('screen', 'home')
 state.setdefault('reading_view', 'Text')
 state.setdefault('artwork_tradition', 'Rider–Waite–Smith')
 
+def remember_deck():
+    state.artwork_tradition = state.deck_selector
+
 
 def go(screen):
     state.screen = screen
@@ -107,7 +110,7 @@ if screen in ('home', 'setup') or (screen == 'reading' and s['selected_pile'] is
         st.button('TAROT O’ MINE', key=key, on_click=reset)
 
 if screen == 'home':
-    st.radio('Choose deck', ['Rider–Waite–Smith', 'Thoth'], key='artwork_tradition', horizontal=True)
+    st.radio('Choose deck', ['Rider–Waite–Smith', 'Thoth'], key='deck_selector', index=0 if state.artwork_tradition == 'Rider–Waite–Smith' else 1, horizontal=True, on_change=remember_deck)
     if state.artwork_tradition == 'Thoth':
         st.caption('Thoth symbolic mode · original artwork not bundled; card labels are shown instead.')
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
@@ -168,6 +171,7 @@ else:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
                 st.button('Hermathena', on_click=go, args=('hermathena',))
     if revealed:
+        st.caption('VISUAL ATLAS v2 · ' + s.get('artwork_tradition', 'Rider–Waite–Smith'))
         language = state.get('interpretation_language', 'English')
         copy_control('Copy Visual Atlas prompt', as_prompt(project_reading(s, language)))
         if st.toggle('View Full Spread', key='show_full_spread'):
