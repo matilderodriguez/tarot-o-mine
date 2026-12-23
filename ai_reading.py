@@ -68,19 +68,33 @@ ART DIRECTION: Compose an editorial symbolic atlas, not a report. Prefer a rende
 """
 
 
+THOTH_PIPS = {
+    'Wands': ['Dominion', 'Virtue', 'Completion', 'Strife', 'Victory', 'Valour', 'Swiftness', 'Strength', 'Oppression'],
+    'Cups': ['Love', 'Abundance', 'Luxury', 'Disappointment', 'Pleasure', 'Debauch', 'Indolence', 'Happiness', 'Satiety'],
+    'Swords': ['Peace', 'Sorrow', 'Truce', 'Defeat', 'Science', 'Futility', 'Interference', 'Cruelty', 'Ruin'],
+    'Pentacles': ['Change', 'Works', 'Power', 'Worry', 'Success', 'Failure', 'Prudence', 'Gain', 'Wealth'],
+}
+
+def deck_display_name(name, tradition):
+    if tradition != 'Thoth':
+        return name
+    majors = {'The Magician': 'The Magus', 'The High Priestess': 'The Priestess',
+              'Strength': 'Lust', 'Justice': 'Adjustment', 'Temperance': 'Art',
+              'Wheel of Fortune': 'Fortune', 'Judgement': 'The Aeon', 'The World': 'The Universe'}
+    if ' of ' not in name:
+        return majors.get(name, name)
+    rank, suit = name.split(' of ', 1)
+    label = THOTH_PIPS[suit][int(rank)-2] if rank.isdigit() else ''
+    rank = {'Page': 'Princess', 'Knight': 'Prince', 'King': 'Knight'}.get(rank, rank)
+    return f'{rank} of {"Disks" if suit == "Pentacles" else suit}' + (f' — {label}' if label else '')
+
+
 def project_reading(session, language):
     """Fixed allowlist; never send pile ordering, IDs, logs, or unrevealed cards."""
     tradition = session.get('artwork_tradition', 'Rider–Waite–Smith')
     def card(c):
         name = c['card']
-        display = name
-        if tradition == 'Thoth':
-            majors = {'The Magician': 'The Magus', 'The High Priestess': 'The Priestess', 'Strength': 'Lust', 'Justice': 'Adjustment', 'Temperance': 'Art', 'Wheel of Fortune': 'Fortune', 'Judgement': 'The Aeon', 'The World': 'The Universe'}
-            display = majors.get(name, name)
-            if ' of ' in name:
-                rank, suit = name.split(' of ', 1)
-                rank = {'Page': 'Princess', 'Knight': 'Prince', 'King': 'Knight'}.get(rank, rank)
-                display = f'{rank} of {"Disks" if suit == "Pentacles" else suit}'
+        display = deck_display_name(name, tradition)
         return dict(card=name, display_name=display, orientation=c['orientation'],
                     **({'question': c['question']} if c.get('question') else {}),
                     golden_dawn=deepcopy(CORRESPONDENCES[c['card']]))
