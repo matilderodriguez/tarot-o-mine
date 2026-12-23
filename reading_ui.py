@@ -213,7 +213,7 @@ def full_spread(session):
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
-                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 8px 8px #0008)}'
+                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
                 f'</style><div class="spread-overview" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
@@ -255,6 +255,7 @@ TABLE_SCRIPT = """
  document.addEventListener('pointerdown', e=>{
    const card=e.target.closest('.table-card');
    if(!card || e.button!==0 || active) return;
+   card.style.zIndex=++z;
    active={card,id:e.pointerId,x:e.clientX,y:e.clientY,dx:Number(card.dataset.dx||0),dy:Number(card.dataset.dy||0),moved:false};
  });
  document.addEventListener('pointermove', e=>{
@@ -286,10 +287,12 @@ TABLE_SCRIPT = """
  }
  document.addEventListener('pointerup',finish);
  document.addEventListener('pointercancel',finish);
+ document.addEventListener('lostpointercapture',finish);
+ window.addEventListener('blur',()=>{if(active){active.card.classList.remove('dragging');active=null;}});
  document.addEventListener('dragstart',e=>{if(e.target.closest('.table-card'))e.preventDefault();});
  document.addEventListener('click',e=>{
    const card=e.target.closest('.table-card');
-   if(card && Number(card.dataset.suppress||0)>Date.now()){e.preventDefault();e.stopImmediatePropagation();}
+   if(card && Number(card.dataset.suppress||0)>Date.now()){e.preventDefault();e.stopImmediatePropagation();return;}
    if(e.target.closest('.table-reset')){
      let root=e.target.nextElementSibling;
      while(root && !root.matches('.spread-overview')) root=root.nextElementSibling;
