@@ -65,7 +65,7 @@ def project_reading(session, language):
                                           for i, cl in enumerate(c['clarifiers'], 1)]))
         spreads.append(dict(number=q['id'], question=q['question'],
                             related_to=q['parent'], cards=cards))
-    return dict(language=language, symbolic_data_version=SYMBOLIC_VERSION,
+    return dict(language=language, artwork_tradition=session.get('artwork_tradition', 'Rider–Waite–Smith'), symbolic_data_version=SYMBOLIC_VERSION,
                 symbolic_sources=deepcopy(SOURCES), spreads=spreads,
                 pattern_hints=pattern_hints(spreads))
 
