@@ -145,8 +145,9 @@ def image(card, eager=False, tradition='Rider–Waite–Smith'):
             encoded = b64encode(asset.read_bytes()).decode('ascii')
             source = 'data:image/webp;base64,' + encoded
             title = escape(display_name(card, tradition))
-            return (f'<a href="{source}" download="{escape(asset.name)}" aria-label="Save full image: {title}">'
-                    f'<img src="{source}" alt="{title}" loading="lazy" decoding="async"></a>')
+            return (f'<details class="thoth-art"><summary aria-label="Expand image: {title}">'
+                    f'<img src="{source}" alt="{title}" loading="lazy" decoding="async"></summary>'
+                    f'<a href="{source}" download="{escape(asset.name)}">Save original image</a></details>')
         return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{escape(display_name(card, tradition))}<br><small>Thoth · symbolic reference</small></div>'
     title = escape(card['card'])
     filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp', safe='')
