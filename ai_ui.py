@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 
 from ai_reading import as_prompt, comparison_prompt, project_reading
-from reading_ui import card_group, copy_chatgpt_prompt, copy_control
+from reading_ui import card_group, copy_chatgpt_prompt, copy_control, full_spread
 from user_guide import show_user_guide
 
 
@@ -113,6 +113,8 @@ def render_ai(session, on_back, on_reset):
         if st.button('User Guide', key='hermathena_guide'):
             show_user_guide()
         st.button('TAROT O’ MINE', key='brand', on_click=on_reset)
+    with st.expander('View Full Spread'):
+        full_spread(session)
     with st.expander('Symbolic foundations · Book T'):
         render_foundations(payload)
     with st.expander('Compare with additional context'):
