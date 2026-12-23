@@ -7,7 +7,6 @@ import streamlit as st
 
 from card_art import CARD_FILES
 from golden_dawn import CORRESPONDENCES
-from ai_reading import project_reading
 
 COPY_HANDLER = """
 function selectForManualCopy(box) {
@@ -133,10 +132,17 @@ def copy_chatgpt_prompt(session_id, prompt, language):
 
 
 def display_name(card, tradition):
+    name = card['card']
     if tradition != 'Thoth':
-        return card['card']
-    sample = {'artwork_tradition': tradition, 'questions': [{'id': 1, 'question': '', 'parent': None, 'cards': [dict(card, clarifiers=[])]}]}
-    return project_reading(sample, 'English')['spreads'][0]['cards'][0]['display_name']
+        return name
+    majors = {'The Magician': 'The Magus', 'The High Priestess': 'The Priestess',
+              'Strength': 'Lust', 'Justice': 'Adjustment', 'Temperance': 'Art',
+              'Wheel of Fortune': 'Fortune', 'Judgement': 'The Aeon', 'The World': 'The Universe'}
+    if ' of ' in name:
+        rank, suit = name.split(' of ', 1)
+        rank = {'Page': 'Princess', 'Knight': 'Prince', 'King': 'Knight'}.get(rank, rank)
+        return f'{rank} of {"Disks" if suit == "Pentacles" else suit}'
+    return majors.get(name, name)
 
 
 def image(card, eager=False, tradition='Rider–Waite–Smith'):
