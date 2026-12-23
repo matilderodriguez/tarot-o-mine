@@ -90,7 +90,7 @@ def render_foundations(payload):
 
 def render_ai(session, on_back, on_reset):
     st.html('<div class="hermathena-brand"><h1>Hermathena</h1>'
-            '<span>Symbolic<br>Inteliggenx</span></div>')
+            '<span>Symbolic<br>Intelligence</span></div>')
     revealed_spreads = [spread for spread in session['questions'] if spread['cards']]
     if not revealed_spreads:
         return
@@ -107,7 +107,11 @@ def render_ai(session, on_back, on_reset):
     st.session_state.interpretation_language = language
     payload = project_reading(session, language)
     prompt = as_prompt(payload)
+    st.caption('VISUAL ATLAS v2 · ' + payload['artwork_tradition'] + ' · illustrated diagrams + concise synthesis')
     copy_chatgpt_prompt(session['id'], prompt, language)
+    with st.expander('Inspect export · Visual Atlas v2'):
+        st.code(prompt, language=None)
+        st.download_button('Download visual reading prompt', prompt, file_name='hermathena-visual-atlas-v2.txt', mime='text/plain')
     with st.container(key='hermathena_navigation', horizontal=True, vertical_alignment='center'):
         st.button('Back to reading', on_click=on_back)
         if st.button('User Guide', key='hermathena_guide'):
