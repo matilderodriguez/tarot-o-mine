@@ -31,12 +31,14 @@ In Interactive Reading, **Ask a follow-up question** becomes available after all
 'Text, Cards & copying': """
 **Text** displays the draw as a compact terminal transcript. **Cards** displays the same cards with historical Rider–Waite–Smith illustrations and Book T titles. Switching views does not intentionally draw new cards.
 
+**View Full Spread** shows all revealed cards grouped by position. Tap any illustration to open its full artwork in a new browser tab.
+
 **Copy reading** copies the textual record of the current session, including follow-up spreads. If automatic copying fails, use the manual copy option.
 """,
 'Hermathena & interpretation': """
 Open **Hermathena** after revealing cards. Select English or Spanish, then **Copy & Open ChatGPT**. Paste the copied prompt into ChatGPT and send it.
 
-Hermathena prepares an interpretation prompt with the revealed cards, their positions, clarifier relationships and symbolic metadata. It does not generate an interpretation itself or call a paid AI API.
+Hermathena prepares an interpretation prompt with the revealed cards, their positions, clarifier relationships and symbolic metadata. The prompt requests concise visual analysis, diagrams where useful, and Book T foundations. It does not generate an interpretation itself or call a paid AI API.
 
 **Symbolic foundations · Book T** lets you inspect individual revealed cards, historical titles, attributions, traditional correspondences and source links.
 
@@ -75,12 +77,14 @@ En Interactive Reading, **Ask a follow-up question** aparece cuando no quedan pr
 'Text, Cards y copia': """
 **Text** muestra el registro de la tirada en formato terminal. **Cards** muestra las mismas cartas con ilustraciones históricas Rider–Waite–Smith y títulos de Book T. Cambiar de vista no debe generar una nueva extracción.
 
+**View Full Spread** muestra todas las cartas reveladas agrupadas por posición. Pulsa cualquier ilustración para abrirla completa en otra pestaña.
+
 **Copy reading** copia el registro textual de la sesión, incluidas las tiradas de seguimiento. Si falla la copia automática, utiliza la opción de copia manual.
 """,
 'Hermathena e interpretación': """
 Abre **Hermathena** después de revelar cartas. Selecciona English o Spanish y pulsa **Copy & Open ChatGPT**. Pega el prompt copiado en ChatGPT y envíalo.
 
-Hermathena prepara un prompt interpretativo con las cartas reveladas, sus posiciones, relaciones con las aclaratorias y datos simbólicos. No genera la interpretación directamente ni realiza llamadas a una API de IA de pago.
+Hermathena prepara un prompt interpretativo con las cartas reveladas, sus posiciones, relaciones con las aclaratorias y datos simbólicos. El prompt solicita un análisis visual conciso, diagramas cuando aporten información y fundamentos de Book T. No genera la interpretación directamente ni realiza llamadas a una API de IA de pago.
 
 **Symbolic foundations · Book T** permite consultar cada carta revelada, sus títulos históricos, atribuciones, correspondencias tradicionales y enlaces a fuentes.
 
