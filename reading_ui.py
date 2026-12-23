@@ -1,6 +1,7 @@
 """Presentation shared by the reading and manual interpretation screens."""
 from html import escape
 from hashlib import sha256
+from base64 import b64encode
 from pathlib import Path
 from urllib.parse import quote
 
@@ -139,6 +140,13 @@ def display_name(card, tradition):
 
 def image(card, eager=False, tradition='Rider–Waite–Smith'):
     if tradition == 'Thoth':
+        asset = Path(__file__).resolve().parent / 'static' / 'thoth' / (Path(CARD_FILES[card['card']]).stem + '.webp')
+        if asset.is_file():
+            encoded = b64encode(asset.read_bytes()).decode('ascii')
+            source = 'data:image/webp;base64,' + encoded
+            title = escape(display_name(card, tradition))
+            return (f'<a href="{source}" download="{escape(asset.name)}" aria-label="Save full image: {title}">'
+                    f'<img src="{source}" alt="{title}" loading="lazy" decoding="async"></a>')
         return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{escape(display_name(card, tradition))}<br><small>Thoth · symbolic reference</small></div>'
     title = escape(card['card'])
     filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp', safe='')
