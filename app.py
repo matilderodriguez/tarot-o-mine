@@ -66,6 +66,7 @@ def start_quick(kind, count, clarifiers):
         state.quick_error = str(exc)
         return
     archive()
+    fresh['artwork_tradition'] = state.get('artwork_tradition', 'Rider–Waite–Smith')
     state.reading = fresh
     state.reading_view = 'Text'
     state.pop('view', None)
@@ -104,6 +105,9 @@ if screen in ('home', 'setup') or (screen == 'reading' and s['selected_pile'] is
         st.button('TAROT O’ MINE', key=key, on_click=reset)
 
 if screen == 'home':
+    st.radio('Tarot tradition', ['Rider–Waite–Smith', 'Thoth'], horizontal=True, key='artwork_tradition')
+    if state.artwork_tradition == 'Thoth':
+        st.caption('Thoth interpretation mode · historical Book T retained. Thoth artwork is not yet available.')
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
                   label_visibility='collapsed')
     with st.container(key='quick_choices'):
@@ -134,6 +138,7 @@ elif screen == 'setup':
         except ValueError as exc:
             st.error(str(exc))
         else:
+            state.reading['artwork_tradition'] = state.get('artwork_tradition', 'Rider–Waite–Smith')
             state.reading_view = 'Text'
             state.pop('view', None)
             go('reading')
