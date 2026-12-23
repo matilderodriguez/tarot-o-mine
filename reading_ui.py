@@ -1,5 +1,6 @@
 """Presentation shared by the reading and manual interpretation screens."""
 from html import escape
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import quote
 
@@ -120,13 +121,13 @@ def copy_control(label, value):
 
 def copy_chatgpt_prompt(session_id, prompt, language):
     submitted = CHATGPT_COPY(
-        key='chatgpt_prompt_copy',
+        key='chatgpt_prompt_copy_' + sha256((session_id + '\n' + prompt).encode('utf-8')).hexdigest()[:20],
         data=dict(session_id=session_id, prompt=prompt, language=language),
         on_prepared_change=lambda: None,
     ).prepared
     if (isinstance(submitted, dict) and submitted.get('session_id') == session_id
-            and isinstance(submitted.get('prompt'), str)
-            and submitted.get('language') in ('English', 'Spanish')):
+            and submitted.get('prompt') == prompt
+            and submitted.get('language') == language):
         st.session_state.prepared_prompt = {
             'session_id': session_id, 'prompt': submitted['prompt'], 'language': submitted['language'],
         }
