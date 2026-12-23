@@ -7,6 +7,7 @@ import streamlit as st
 
 from card_art import CARD_FILES
 from golden_dawn import CORRESPONDENCES
+from ai_reading import deck_display_name
 
 COPY_HANDLER = """
 function selectForManualCopy(box) {
@@ -132,17 +133,7 @@ def copy_chatgpt_prompt(session_id, prompt, language):
 
 
 def display_name(card, tradition):
-    name = card['card']
-    if tradition != 'Thoth':
-        return name
-    majors = {'The Magician': 'The Magus', 'The High Priestess': 'The Priestess',
-              'Strength': 'Lust', 'Justice': 'Adjustment', 'Temperance': 'Art',
-              'Wheel of Fortune': 'Fortune', 'Judgement': 'The Aeon', 'The World': 'The Universe'}
-    if ' of ' in name:
-        rank, suit = name.split(' of ', 1)
-        rank = {'Page': 'Princess', 'Knight': 'Prince', 'King': 'Knight'}.get(rank, rank)
-        return f'{rank} of {"Disks" if suit == "Pentacles" else suit}'
-    return majors.get(name, name)
+    return deck_display_name(card['card'], tradition)
 
 
 def image(card, eager=False, tradition='Rider–Waite–Smith'):
@@ -185,6 +176,7 @@ def card_group(card, position, total, show_position=True, tradition='Rider–Wai
 
 
 def terminal_lines(session, spread):
+    tradition = session.get('artwork_tradition', 'Rider–Waite–Smith')
     lines = [f'> Selected pile: {session["selected_pile"]}']
     if spread['question']:
         lines.append(f'> {spread["question"]}')
@@ -192,9 +184,9 @@ def terminal_lines(session, spread):
         lines.append(f'> Follow-up to spread {spread["parent"]}')
     lines.append('')
     for pos, card in enumerate(spread['cards'], 1):
-        clarifiers = ' / '.join(cl['card'] + (f' ({cl["question"]})' if cl.get('question') else '')
+        clarifiers = ' / '.join(display_name(cl, tradition) + (f' ({cl["question"]})' if cl.get('question') else '')
                                 for cl in card['clarifiers'])
-        lines.append(f'{pos:02}  {card["card"]}' + (f'  /  {clarifiers}' if clarifiers else ''))
+        lines.append(f'{pos:02}  {display_name(card, tradition)}' + (f'  /  {clarifiers}' if clarifiers else ''))
     left = spread['count'] - len(spread['cards'])
     if left:
         lines.append(f'\n> {left} main {"card" if left == 1 else "cards"} pending')
