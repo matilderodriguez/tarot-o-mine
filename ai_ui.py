@@ -113,7 +113,7 @@ def render_ai(session, on_back, on_reset):
         if st.button('User Guide', key='hermathena_guide'):
             show_user_guide()
         st.button('TAROT O’ MINE', key='brand', on_click=on_reset)
-    with st.expander('View Full Spread'):
+    if st.toggle('View Full Spread', key='hermathena_full_spread'):
         from reading_ui import full_spread
 
         full_spread(session)
@@ -149,4 +149,4 @@ def render_ai(session, on_back, on_reset):
             if spread['question']:
                 st.html(f'<p class="question-line">{escape(spread["question"])}</p>')
             for position, card in enumerate(spread['cards'], 1):
-                card_group(card, position, spread['count'])
+                card_group(card, position, spread['count'], tradition=session.get('artwork_tradition', 'Rider–Waite–Smith'))
