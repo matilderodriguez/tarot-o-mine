@@ -173,7 +173,7 @@ def image(card, eager=False, tradition='Rider–Waite–Smith'):
     if tradition == 'Thoth':
         asset = Path(__file__).resolve().parent / 'static' / 'thoth' / filename
         if not asset.is_file():
-            return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{title}<br><small>Thoth · symbolic reference</small></div>'
+            return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{title}<br><small>Thoth · artwork unavailable</small></div>'
         source = 'data:image/webp;base64,' + b64encode(asset.read_bytes()).decode('ascii')
         fallback = f'download="{escape(filename)}"'
     else:
@@ -248,6 +248,9 @@ def full_spread(session):
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
+                '.three-card-layout{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}'
+                '.three-card-layout section{display:flex;flex-direction:column;align-items:stretch}'
+                '.three-card-layout .table-card:first-of-type{margin-bottom:4px}'
                 '.three-card-layout section:nth-child(1) .table-card:nth-of-type(2){margin-top:8px}'
                 '.three-card-layout section:nth-child(2) .table-card:nth-of-type(2){margin-top:30px}'
                 '.three-card-layout section:nth-child(3) .table-card:nth-of-type(2){margin-top:16px}'
