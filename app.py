@@ -9,7 +9,7 @@ import streamlit as st
 from ai_ui import render_ai
 from engine import (DECKS, add_other_piles, add_question, clarify, draw_main,
                     export_session, new_session, pending, quick_reading, select_pile)
-from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines, full_spread
+from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines
 from user_guide import show_user_guide
 
 st.set_page_config(page_title='Tarot o’ Mine', page_icon='✦', layout='centered')
@@ -162,6 +162,8 @@ else:
                 st.button('Hermathena', on_click=go, args=('hermathena',))
     if revealed:
         with st.expander('View Full Spread'):
+            from reading_ui import full_spread
+
             full_spread(s)
     if not quick:
         st.caption(f'Pile {s["selected_pile"]} · {len(s["remaining"]) - pending(s)} unreserved cards')
