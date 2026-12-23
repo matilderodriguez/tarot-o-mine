@@ -49,6 +49,7 @@ Use the requested language throughout.
 
 def project_reading(session, language):
     """Fixed allowlist; never send pile ordering, IDs, logs, or unrevealed cards."""
+    tradition = session.get('artwork_tradition', 'Rider–Waite–Smith')
     def card(c):
         return dict(card=c['card'], orientation=c['orientation'],
                     **({'question': c['question']} if c.get('question') else {}),
@@ -97,7 +98,10 @@ def comparison_prompt(snapshot, context):
 
 
 def as_prompt(payload):
-    return INSTRUCTIONS + '\n\nRevealed spread data (JSON):\n' + json.dumps(
+    instructions = INSTRUCTIONS
+    if payload.get('artwork_tradition') == 'Thoth':
+        instructions += '\nTHOTH MODE: Internal card names are Rider–Waite identifiers. Interpret using the corresponding Crowley–Harris card, including Adjustment (Justice), Lust (Strength), Art (Temperance), Aeon (Judgement), Universe (World), Disks (Pentacles), and court equivalents Princess (Page), Prince (Knight), Knight (King), Queen (Queen). Distinguish Thoth imagery and titles from historical Book T metadata. Do not describe Rider–Waite imagery in this mode. Note Crowley-specific attribution differences explicitly.\n'
+    return instructions + '\n\nRevealed spread data (JSON):\n' + json.dumps(
         payload, ensure_ascii=False, indent=2)
 
 
