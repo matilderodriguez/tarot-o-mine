@@ -9,7 +9,7 @@ import streamlit as st
 from ai_ui import render_ai
 from engine import (DECKS, add_other_piles, add_question, clarify, draw_main,
                     export_session, new_session, pending, quick_reading, select_pile)
-from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines
+from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines, full_spread
 from user_guide import show_user_guide
 
 st.set_page_config(page_title='Tarot o’ Mine', page_icon='✦', layout='centered')
@@ -160,6 +160,9 @@ else:
                 if inline_position:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
                 st.button('Hermathena', on_click=go, args=('hermathena',))
+    if revealed:
+        with st.expander('View Full Spread'):
+            full_spread(s)
     if not quick:
         st.caption(f'Pile {s["selected_pile"]} · {len(s["remaining"]) - pending(s)} unreserved cards')
     for q, output in zip(s['questions'], outputs):
