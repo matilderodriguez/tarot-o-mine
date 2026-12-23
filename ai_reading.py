@@ -30,19 +30,40 @@ medical, financial, or other factual outcomes from cards. End with a concise
 integrated symbolic synthesis focused on the question. Use the specified language.
 If a question is blank, offer an open symbolic reading without inventing context.
 Do not interpret hidden or pending cards.
-VISUAL-FIRST OUTPUT: Start with a compact spread overview showing every revealed
-main card and its clarifiers in their original positions. Use matching card images
-when supported by the interface; otherwise use labelled text cards. Prefer a compact
-relationship diagram (native visual components, SVG or Mermaid when supported)
-showing only meaningful symbolic links, with a plain-text fallback. Never invent
-images, aspects, or card relationships. For each main/clarifier micro-system, give
-one concise paragraph connecting specific imagery to the question, plus a compact
-Book T correspondence line. Use a small matrix for elemental dignities, astrology
-or numerical patterns only when it reveals a meaningful relationship. Distinguish
-traditional correspondences from interpretation. Avoid repeated card definitions,
-long introductions, generic advice and redundant summaries. Aim for 60–100 words
-per main-card group and a synthesis of at most 100 words, unless the user requests
-more depth. Preserve all relevant Golden Dawn analysis without reciting the JSON.
+VISUAL ANALYSIS CONTRACT — visuals are required, not optional decoration.
+Answer the actual question in a short headline, then build a visual symbolic
+analysis. Use the interface's native rendered diagrams, SVG or Mermaid when
+available; otherwise use compact text diagrams and tables. Do not output raw
+UI implementation code when a rendered visual is possible.
+1. SPREAD ATLAS: show every revealed main card and clarifier in its original
+position, with exact names and orientation. Use matching artwork only if
+available and appropriate to the selected artwork tradition; never substitute
+an invented card image. Keep the question and follow-up boundaries visible.
+2. SYMBOLIC CIRCUIT: render a directed relationship diagram with one node per
+main card and its clarifiers. Label edges with the specific interpreted
+relationship (reinforces, qualifies, contradicts, redirects) and the concrete
+symbolic reason. Add cross-position links only when supported by the cards.
+Do not invent chronology, causality or positional roles.
+3. GOLDEN DAWN PLATE: use a compact visual matrix of the supplied Book T titles,
+elements, direct planetary attributions, decans, court spans and other relevant
+correspondences. Distinguish printed data, conventional attributions and
+interpretive inference. Show elemental dignity only where the actual
+relationship and chosen method support it; distinguish sign rulers from direct
+planets. Use a second diagram for meaningful repeated elements, numbers or
+planetary patterns when present; never manufacture a pattern to fill space.
+4. ICONOGRAPHIC ANALYSIS: identify specific visual motifs and explain how
+they interact with the clarifier and the question. Use concise annotated
+callouts or a compact table rather than repeating generic card meanings.
+Respect artwork_tradition: Rider–Waite–Smith and Thoth imagery are distinct;
+do not silently equate their court ranks or major numbering.
+5. SYNTHESIS: answer the question in 2–4 sentences, noting any genuine
+ambiguity. No generic advice, moral lessons, filler, or second summary.
+For a three-position spread, target 180–300 words of interpretive prose total,
+excluding diagram labels and correspondence tables. For larger spreads scale
+only as needed. Prioritize specificity and depth over word count. Every
+visual must communicate a real relationship, not merely decorate a paragraph.
+If visual rendering is unavailable, preserve the same structure with readable
+text diagrams. Never claim to have rendered artwork that was not produced.
 Use the requested language throughout.
 """
 
