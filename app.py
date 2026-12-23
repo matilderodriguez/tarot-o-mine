@@ -29,6 +29,7 @@ state.setdefault('reading', None)
 state.setdefault('history', [])
 state.setdefault('screen', 'home')
 state.setdefault('reading_view', 'Text')
+state.setdefault('artwork_tradition', 'Rider–Waite–Smith')
 
 
 def go(screen):
@@ -66,6 +67,7 @@ def start_quick(kind, count, clarifiers):
         state.quick_error = str(exc)
         return
     archive()
+    fresh['artwork_tradition'] = state.artwork_tradition
     state.reading = fresh
     state.reading_view = 'Text'
     state.pop('view', None)
@@ -104,6 +106,9 @@ if screen in ('home', 'setup') or (screen == 'reading' and s['selected_pile'] is
         st.button('TAROT O’ MINE', key=key, on_click=reset)
 
 if screen == 'home':
+    st.radio('Choose deck', ['Rider–Waite–Smith', 'Thoth'], key='artwork_tradition', horizontal=True)
+    if state.artwork_tradition == 'Thoth':
+        st.caption('Thoth symbolic mode · original artwork not bundled; card labels are shown instead.')
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
                   label_visibility='collapsed')
     with st.container(key='quick_choices'):
@@ -131,6 +136,7 @@ elif screen == 'setup':
     if submitted:
         try:
             state.reading = new_session(question, kind, count, False, mode == 'Random')
+            state.reading['artwork_tradition'] = state.artwork_tradition
         except ValueError as exc:
             st.error(str(exc))
         else:
@@ -161,7 +167,7 @@ else:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
                 st.button('Hermathena', on_click=go, args=('hermathena',))
     if revealed:
-        with st.expander('View Full Spread'):
+        if st.toggle('View Full Spread', key='show_full_spread'):
             from reading_ui import full_spread
 
             full_spread(s)
@@ -190,7 +196,7 @@ else:
         for pos, card in enumerate(q['cards'], 1):
             if illustrated:
                 show_position = not (inline_position and q is first_revealed and pos == 1)
-                card_group(card, pos, q['count'], show_position=show_position)
+                card_group(card, pos, q['count'], show_position=show_position, tradition=s.get('artwork_tradition', 'Rider–Waite–Smith'))
             if not quick and not s['closed']:
                 with st.expander(f'Clarify {pos:02} · {card["card"]}'):
                     with st.form(f'clarifier-{qid}-{pos}', clear_on_submit=True, border=False):
