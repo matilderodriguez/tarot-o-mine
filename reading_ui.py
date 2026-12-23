@@ -213,7 +213,7 @@ def full_spread(session):
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
-                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 8px 8px #0008)}'
+                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 8px 8px #0008)}'
                 '</style><div class="spread-overview">' + ''.join(groups) + '</div>' + TABLE_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
@@ -231,9 +231,15 @@ TABLE_SCRIPT = """
    if(!active || active.id!==e.pointerId) return;
    const a=active, x=e.clientX-a.x,y=e.clientY-a.y;
    if(!a.moved && Math.hypot(x,y)<7) return;
-   if(!a.moved){a.moved=true;a.card.setPointerCapture(e.pointerId);a.card.classList.add('dragging');a.card.style.zIndex=++z;navigator.vibrate?.(12);}
-   a.card.dataset.dx=a.dx+x;a.card.dataset.dy=a.dy+y;
-   a.card.style.transform='translate('+ (a.dx+x)+'px,'+(a.dy+y)+'px)';
+   if(!a.moved){a.moved=true;try{a.card.setPointerCapture(e.pointerId);}catch{}a.card.classList.add('dragging');a.card.style.zIndex=++z;navigator.vibrate?.(12);}
+   const board=a.card.closest('.spread-overview').getBoundingClientRect();
+   const rect=a.card.getBoundingClientRect();
+   const oldX=Number(a.card.dataset.dx||0),oldY=Number(a.card.dataset.dy||0);
+   const baseX=rect.left-oldX,baseY=rect.top-oldY;
+   const dx=Math.max(board.left-baseX,Math.min(board.right-baseX-rect.width,a.dx+x));
+   const dy=Math.max(board.top-baseY,Math.min(board.bottom-baseY-rect.height,a.dy+y));
+   a.card.dataset.dx=dx;a.card.dataset.dy=dy;
+   a.card.style.transform='translate('+dx+'px,'+dy+'px)';
    e.preventDefault();
  },{passive:false});
  function finish(e){
@@ -248,8 +254,9 @@ TABLE_SCRIPT = """
    const card=e.target.closest('.table-card');
    if(card && Number(card.dataset.suppress||0)>Date.now()){e.preventDefault();e.stopImmediatePropagation();}
    if(e.target.closest('.table-reset')){
-     const board=e.target.nextElementSibling;
-     const root=board?.matches('.spread-overview')?board:e.target.parentElement;
+     let root=e.target.nextElementSibling;
+     while(root && !root.matches('.spread-overview')) root=root.nextElementSibling;
+     if(!root) return;
      root.querySelectorAll('.table-card').forEach(c=>{c.style.transform='';c.style.zIndex='';delete c.dataset.dx;delete c.dataset.dy;});
    }
  },true);
