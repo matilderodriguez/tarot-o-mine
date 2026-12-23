@@ -58,13 +58,13 @@ Respect artwork_tradition: Rider–Waite–Smith and Thoth imagery are distinct;
 do not silently equate their court ranks or major numbering. Use display_name as the selected tradition's label and card as the stable canonical identifier. The Thoth mapping is a conventional cross-deck mapping, not a claim that the artworks or meanings are identical.
 5. SYNTHESIS: answer the question in 2–4 sentences, noting any genuine
 ambiguity. No generic advice, moral lessons, filler, or second summary.
-For a three-position spread, target 180–300 words of interpretive prose total,
+For a three-position spread, target 100–180 words of interpretive prose total,
 excluding diagram labels and correspondence tables. For larger spreads scale
 only as needed. Prioritize specificity and depth over word count. For each diagram, use short edge labels and put supporting evidence beside the relevant node, not in a duplicate paragraph. Prefer a single coherent visual plate with an atlas, circuit and correspondence legend over many disconnected widgets. Every
 visual must communicate a real relationship, not merely decorate a paragraph.
 If visual rendering is unavailable, preserve the same structure with readable
 text diagrams. Never claim to have rendered artwork that was not produced.
-Use the requested language throughout.
+ART DIRECTION: Compose an editorial symbolic atlas, not a report. Prefer a rendered visual panel with card imagery where available, planetary and zodiac glyphs, elemental geometry, labeled connections, and a compact interpretive legend. Use a restrained antique amber / charcoal palette when styling is supported, with legible mobile typography. Make each panel self-contained: the relationship labels and annotations must carry the interpretation. Do not follow a diagram with prose that restates it. Limit each micro-system to one or two precise sentences outside the visual. If native graphics are available, actually render them in the answer rather than describing proposed graphics. Never generate a new draw or use illustrative substitute cards. Do not sacrifice specific iconographic evidence for decoration.\nUse the requested language throughout.
 """
 
 
