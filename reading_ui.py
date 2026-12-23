@@ -244,7 +244,7 @@ def full_spread(session):
             grip = '<div class="panel-grip" aria-label="Drag column"><span aria-hidden="true">⠿</span></div>'
             groups.append(f'<section class="table-card table-panel" data-card="{pos}"><b>{pos:02}</b>{faces[0]}{grip}{"".join(faces[1:])}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
-        markup = (f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v4 · Drag ⠿ to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
+        markup = (f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v5 · Drag ⠿ to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
                 '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
@@ -357,11 +357,36 @@ TABLE_SCRIPT = """
 
 
 SPREAD_TABLE = st.components.v2.component(
-    'tarot_spread_table_v4',
+    'tarot_spread_table_v5',
     html='<div class="tarot-table-root"></div>',
     js="""export default function({data,parentElement}) {
       const root=parentElement.querySelector('.tarot-table-root');
-      if(root.dataset.markup!==data.markup){root.innerHTML=data.markup;root.dataset.markup=data.markup;}
-    }\n""" + TABLE_SCRIPT.replace('<script>', '').replace('</script>', '') + VIEWER_SCRIPT.replace('<script>', '').replace('</script>', ''),
+      if(root.dataset.markup===data.markup)return;
+      root.innerHTML=data.markup;root.dataset.markup=data.markup;
+      let z=10;
+      for(const panel of root.querySelectorAll('.table-panel')){
+        const grip=panel.querySelector('.panel-grip');
+        let active=null,x=0,y=0;
+        grip.style.touchAction='none';
+        function start(cx,cy){active={cx,cy,x,y};panel.style.zIndex=++z;panel.classList.add('dragging');}
+        function move(cx,cy){if(!active)return;x=active.x+cx-active.cx;y=active.y+cy-active.cy;panel.style.transform='translate3d('+x+'px,'+y+'px,0)';}
+        function end(){active=null;panel.classList.remove('dragging');}
+        grip.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();start(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+        grip.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();move(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+        grip.addEventListener('touchend',end);grip.addEventListener('touchcancel',end);
+        grip.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();grip.setPointerCapture(e.pointerId);start(e.clientX,e.clientY);});
+        grip.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e.clientX,e.clientY);});
+        grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+        root.querySelector('.table-reset').addEventListener('click',()=>{end();x=0;y=0;panel.style.transform='';panel.style.zIndex='';});
+      }
+      root.querySelectorAll('.tarot-image-link').forEach(link=>link.addEventListener('click',e=>{
+        if(!HTMLDialogElement.prototype.showModal)return;
+        e.preventDefault();e.stopPropagation();
+        const d=document.createElement('dialog'),img=link.querySelector('img').cloneNode(),b=document.createElement('button');
+        d.style.cssText='position:fixed;inset:0;margin:auto;max-width:96vw;max-height:96dvh;padding:8px;background:#171410;color:#e4c28a;border:1px solid #c8a56a;border-radius:8px;text-align:center';
+        img.style.cssText='display:block;width:auto;height:auto;max-width:90vw;max-height:82dvh;object-fit:contain;margin:auto';
+        b.textContent='Close ×';b.onclick=()=>d.close();d.append(b,img);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.addEventListener('click',ev=>{if(ev.target===d)d.close();});d.showModal();
+      }));
+    }""",
     isolate_styles=False,
 )
