@@ -223,6 +223,18 @@ TABLE_SCRIPT = """
  window.tarotTableReady=true;
  let active=null, z=1;
  const layouts=new Map();
+ function constrain(card){
+   const board=card.closest('.spread-overview');
+   if(!board)return;
+   const b=board.getBoundingClientRect(),r=card.getBoundingClientRect();
+   if(!b.width || !r.width)return;
+   const x=Number(card.dataset.dx||0),y=Number(card.dataset.dy||0);
+   const dx=Math.max(b.left-r.left+x,Math.min(b.right-r.right+x,x));
+   const dy=Math.max(b.top-r.top+y,Math.min(b.bottom-r.bottom+y,y));
+   card.dataset.dx=dx;card.dataset.dy=dy;
+   card.style.transform='translate('+dx+'px,'+dy+'px)';
+ }
+ window.addEventListener('resize',()=>document.querySelectorAll('.table-card[data-dx]').forEach(constrain));
  function restore(){
    document.querySelectorAll('.spread-overview[data-board]').forEach(board=>{
      const layout=layouts.get(board.dataset.board);
@@ -233,6 +245,7 @@ TABLE_SCRIPT = """
          card.dataset.dx=p.x;card.dataset.dy=p.y;
          card.style.transform='translate('+p.x+'px,'+p.y+'px)';
          card.style.zIndex=p.z;
+         constrain(card);
        }
      });
    });
@@ -241,11 +254,12 @@ TABLE_SCRIPT = """
  restore();
  document.addEventListener('pointerdown', e=>{
    const card=e.target.closest('.table-card');
-   if(!card || e.button!==0) return;
+   if(!card || e.button!==0 || active) return;
    active={card,id:e.pointerId,x:e.clientX,y:e.clientY,dx:Number(card.dataset.dx||0),dy:Number(card.dataset.dy||0),moved:false};
  });
  document.addEventListener('pointermove', e=>{
    if(!active || active.id!==e.pointerId) return;
+   if(!active.card.isConnected){active=null;return;}
    const a=active, x=e.clientX-a.x,y=e.clientY-a.y;
    if(!a.moved && Math.hypot(x,y)<7) return;
    if(!a.moved){a.moved=true;try{a.card.setPointerCapture(e.pointerId);}catch{}a.card.classList.add('dragging');a.card.style.zIndex=++z;navigator.vibrate?.(12);}
