@@ -241,10 +241,10 @@ def full_spread(session):
                 role = 'Main' if index == 0 else f'Clarifier {index}'
                 faces.append(f'<div class="panel-face"><small>{role}</small>{image(card, tradition=tradition)}'
                              f'<small>{escape(display_name(card, tradition))}</small></div>')
-            grip = '<div class="panel-grip" aria-label="Drag column"><span aria-hidden="true">⠿</span> MOVE</div>'
+            grip = '<div class="panel-grip" aria-label="Drag column"><span aria-hidden="true">⠿</span></div>'
             groups.append(f'<section class="table-card table-panel" data-card="{pos}"><b>{pos:02}</b>{faces[0]}{grip}{"".join(faces[1:])}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
-        st.html(f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v3 · Drag MOVE to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
+        markup = (f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v4 · Drag ⠿ to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
                 '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
@@ -255,8 +255,9 @@ def full_spread(session):
                 '.three-card-layout section:nth-child(1) .panel-face:last-of-type{margin-top:8px}'
                 '.three-card-layout section:nth-child(2) .panel-face:last-of-type{margin-top:30px}'
                 '.three-card-layout section:nth-child(3) .panel-face:last-of-type{margin-top:16px}'
-                '.panel-grip{touch-action:none;cursor:grab;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;margin:6px 0;border:1px solid currentColor;border-radius:4px;font-size:10px;letter-spacing:1px;background:rgba(128,128,128,.12)}.panel-grip span{font-size:20px}.table-panel.dragging .panel-grip{background:rgba(128,180,128,.35)}.table-panel{background:var(--background-color,#171410);border-radius:7px;box-shadow:0 3px 8px #0005;align-self:start}.table-panel.dragging{box-shadow:0 12px 24px #0008;will-change:transform}.spread-overview{position:relative;isolation:isolate;overflow:visible}.table-card{position:relative;touch-action:auto;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
-                f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT + VIEWER_SCRIPT, unsafe_allow_javascript=True)
+                '.panel-grip{touch-action:none;cursor:grab;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;margin:0;border:0;border-radius:4px;font-size:10px;letter-spacing:1px;background:transparent}.panel-grip span{font-size:16px;opacity:.65}.table-panel.dragging .panel-grip{background:rgba(128,180,128,.35)}.table-panel{background:var(--background-color,#171410);border-radius:7px;box-shadow:0 3px 8px #0005;align-self:start}.table-panel.dragging{box-shadow:0 12px 24px #0008;will-change:transform}.spread-overview{position:relative;isolation:isolate;overflow:visible}.table-card{position:relative;touch-action:auto;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
+                f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>')
+        SPREAD_TABLE(data={'markup': markup}, key=f'spread_table_{session["id"]}_{spread["id"]}')
 
 TABLE_SCRIPT = """
 <script>
@@ -353,3 +354,14 @@ TABLE_SCRIPT = """
 })();
 </script>
 """
+
+
+SPREAD_TABLE = st.components.v2.component(
+    'tarot_spread_table_v4',
+    html='<div class="tarot-table-root"></div>',
+    js="""export default function({data,parentElement}) {
+      const root=parentElement.querySelector('.tarot-table-root');
+      if(root.dataset.markup!==data.markup){root.innerHTML=data.markup;root.dataset.markup=data.markup;}
+    }\n""" + TABLE_SCRIPT.replace('<script>', '').replace('</script>', '') + VIEWER_SCRIPT.replace('<script>', '').replace('</script>', ''),
+    isolate_styles=False,
+)
