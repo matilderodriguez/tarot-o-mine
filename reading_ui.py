@@ -204,7 +204,7 @@ def full_spread(session):
             faces = []
             for index, card in enumerate([main, *main['clarifiers']]):
                 role = 'Main' if index == 0 else f'Clarifier {index}'
-                faces.append(f'<div class="table-card"><small>{role}</small>{image(card, tradition=tradition)}'
+                faces.append(f'<div class="table-card" data-card="{pos}-{index}"><small>{role}</small>{image(card, tradition=tradition)}'
                              f'<small>{escape(display_name(card, tradition))}</small></div>')
             groups.append(f'<section><b>{pos:02}</b>{"".join(faces)}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
@@ -214,7 +214,7 @@ def full_spread(session):
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
                 '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 8px 8px #0008)}'
-                '</style><div class="spread-overview">' + ''.join(groups) + '</div>' + TABLE_SCRIPT, unsafe_allow_javascript=True)
+                f'</style><div class="spread-overview" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
 <script>
@@ -222,6 +222,23 @@ TABLE_SCRIPT = """
  if(window.tarotTableReady) return;
  window.tarotTableReady=true;
  let active=null, z=1;
+ const layouts=new Map();
+ function restore(){
+   document.querySelectorAll('.spread-overview[data-board]').forEach(board=>{
+     const layout=layouts.get(board.dataset.board);
+     if(!layout)return;
+     board.querySelectorAll('.table-card').forEach(card=>{
+       const p=layout.get(card.dataset.card);
+       if(p && card.dataset.dx===undefined){
+         card.dataset.dx=p.x;card.dataset.dy=p.y;
+         card.style.transform='translate('+p.x+'px,'+p.y+'px)';
+         card.style.zIndex=p.z;
+       }
+     });
+   });
+ }
+ new MutationObserver(restore).observe(document.body,{childList:true,subtree:true});
+ restore();
  document.addEventListener('pointerdown', e=>{
    const card=e.target.closest('.table-card');
    if(!card || e.button!==0) return;
@@ -245,7 +262,13 @@ TABLE_SCRIPT = """
  function finish(e){
    if(!active || active.id!==e.pointerId) return;
    const a=active;active=null;a.card.classList.remove('dragging');
-   if(a.moved){a.card.dataset.suppress=String(Date.now()+450);navigator.vibrate?.(8);}
+   if(a.moved){
+     const board=a.card.closest('.spread-overview');
+     if(board?.dataset.board){
+       if(!layouts.has(board.dataset.board))layouts.set(board.dataset.board,new Map());
+       layouts.get(board.dataset.board).set(a.card.dataset.card,{x:a.card.dataset.dx,y:a.card.dataset.dy,z:a.card.style.zIndex});
+     }
+     a.card.dataset.suppress=String(Date.now()+450);navigator.vibrate?.(8);}
  }
  document.addEventListener('pointerup',finish);
  document.addEventListener('pointercancel',finish);
@@ -257,6 +280,7 @@ TABLE_SCRIPT = """
      let root=e.target.nextElementSibling;
      while(root && !root.matches('.spread-overview')) root=root.nextElementSibling;
      if(!root) return;
+     layouts.delete(root.dataset.board);
      root.querySelectorAll('.table-card').forEach(c=>{c.style.transform='';c.style.zIndex='';delete c.dataset.dx;delete c.dataset.dy;});
    }
  },true);
