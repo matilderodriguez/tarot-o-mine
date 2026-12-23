@@ -28,7 +28,7 @@ Enter an optional question and select one of the quick spreads. Each spread star
 
 In **Interactive Reading**, choose the full deck, Major Arcana, or Minor Arcana. Pick a pile or let the app choose, reveal cards at your own pace, and add clarifiers or related follow-up questions. You can draw from unused piles when you need more cards.
 
-Switch between **Text** and **Cards** at any point in the same reading. The wordmark returns you to the start, and **Session export** downloads the revealed cards, questions and draw history as JSON. Reading history stays available for the current visit.
+Switch between **Text** and **Cards** at any point in the same reading. Expand **View Full Spread** for a compact overview of every revealed main card and clarifier. Select any illustrated card to open its full artwork in a new browser tab. The wordmark returns you to the start, and **Session export** downloads the revealed cards, questions and draw history as JSON. Reading history stays available for the current visit.
 
 ## Reading workflow
 
@@ -63,7 +63,7 @@ Hermathena displays the complete revealed spread from your current reading. Sele
 
 ### Interpretation method
 
-Hermathena prepares structured symbolic data and instructions to interpret only the revealed cards, preserve positions and clarifier relationships, examine each main card with its clarifiers, and integrate patterns across related spreads. Historical Golden Dawn Book T attributions are distinguished from traditional correspondences. Symbolic interpretation is not evidence of another person's private thoughts or future events.
+Hermathena requests a visual-first response with a compact spread overview, meaningful symbolic diagrams, concise micro-system analysis and a focused synthesis. Visual rendering depends on the receiving ChatGPT interface. Hermathena prepares structured symbolic data and instructions to interpret only the revealed cards, preserve positions and clarifier relationships, examine each main card with its clarifiers, and integrate patterns across related spreads. Historical Golden Dawn Book T attributions are distinguished from traditional correspondences. Symbolic interpretation is not evidence of another person's private thoughts or future events.
 
 ## Project structure
 
