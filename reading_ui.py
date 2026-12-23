@@ -131,7 +131,9 @@ def copy_chatgpt_prompt(session_id, prompt, language):
         }
 
 
-def image(card, eager=False):
+def image(card, eager=False, tradition='Rider–Waite–Smith'):
+    if tradition == 'Thoth':
+        return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{escape(card["card"])}<br><small>Thoth · symbolic reference</small></div>'
     title = escape(card['card'])
     filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp', safe='')
     # Use the repository's bundled assets via a stable HTTPS URL, avoiding
@@ -143,14 +145,14 @@ def image(card, eager=False):
             'loading="eager" decoding="async"></a>')
 
 
-def card_group(card, position, total, show_position=True):
+def card_group(card, position, total, show_position=True, tradition='Rider–Waite–Smith'):
     entries = [(card, 'Main'), *[(cl, 'Clarifier' if len(card['clarifiers']) == 1
                                  else f'Clarifier {i}')
                                 for i, cl in enumerate(card['clarifiers'], 1)]]
     rows = []
     for start in range(0, len(entries), 2):
         pair = entries[start:start + 2]
-        faces = ''.join(f'<div class="aperture">{image(c, eager=position == 1 and start == 0)}</div>'
+        faces = ''.join(f'<div class="aperture">{image(c, eager=position == 1 and start == 0, tradition=tradition)}</div>'
                         for c, _ in pair)
         captions = ''
         for c, role in pair:
@@ -187,6 +189,7 @@ def terminal_lines(session, spread):
 
 def full_spread(session):
     """Compact overview of all revealed cards, retaining their relationships."""
+    tradition = session.get('artwork_tradition', 'Rider–Waite–Smith')
     for spread in session['questions']:
         if not spread['cards']:
             continue
@@ -195,7 +198,7 @@ def full_spread(session):
             faces = []
             for index, card in enumerate([main, *main['clarifiers']]):
                 role = 'Main' if index == 0 else f'Clarifier {index}'
-                faces.append(f'<div><small>{role}</small>{image(card)}'
+                faces.append(f'<div><small>{role}</small>{image(card, tradition=tradition)}'
                              f'<small>{escape(card["card"])}</small></div>')
             groups.append(f'<section><b>{pos:02}</b>{"".join(faces)}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
