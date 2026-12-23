@@ -248,8 +248,11 @@ def full_spread(session):
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
+                '.three-card-layout section:nth-child(1) .table-card:nth-of-type(2){margin-top:8px}'
+                '.three-card-layout section:nth-child(2) .table-card:nth-of-type(2){margin-top:30px}'
+                '.three-card-layout section:nth-child(3) .table-card:nth-of-type(2){margin-top:16px}'
                 '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
-                f'</style><div class="spread-overview" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT + VIEWER_SCRIPT, unsafe_allow_javascript=True)
+                f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT + VIEWER_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
 <script>
