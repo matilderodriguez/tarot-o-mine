@@ -7,6 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 from ai_ui import render_ai
+from ai_reading import as_prompt, project_reading
 from engine import (DECKS, add_other_piles, add_question, clarify, draw_main,
                     export_session, new_session, pending, quick_reading, select_pile)
 from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines
@@ -162,11 +163,13 @@ else:
         reading_masthead()
         if revealed:
             with st.container(key='reading_tools', horizontal=True, vertical_alignment='center'):
-                copy_control('Copy reading', '\n\n'.join(outputs))
+                copy_control('Copy cards', '\n\n'.join(outputs))
                 if inline_position:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
                 st.button('Hermathena', on_click=go, args=('hermathena',))
     if revealed:
+        language = state.get('interpretation_language', 'English')
+        copy_control('Copy Visual Atlas prompt', as_prompt(project_reading(s, language)))
         if st.toggle('View Full Spread', key='show_full_spread'):
             from reading_ui import full_spread
 
