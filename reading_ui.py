@@ -138,8 +138,9 @@ def image(card, eager=False):
     # Streamlit's static path routing and large rerun payloads.
     source = ('https://raw.githubusercontent.com/matilderodriguez/tarot-o-mine/'
               '374b0a1d047b2585a7259e98340ae7fcfc174310/static/cards/' + filename)
-    return (f'<img src="{source}" alt="{title}" '
-            'loading="eager" decoding="async">')
+    return (f'<a href="{source}" target="_blank" rel="noopener noreferrer" '
+            f'aria-label="Open full image: {title}"><img src="{source}" alt="{title}" '
+            'loading="eager" decoding="async"></a>')
 
 
 def card_group(card, position, total, show_position=True):
@@ -182,3 +183,25 @@ def terminal_lines(session, spread):
     if left:
         lines.append(f'\n> {left} main {"card" if left == 1 else "cards"} pending')
     return '\n'.join(lines)
+
+
+def full_spread(session):
+    """Compact overview of all revealed cards, retaining their relationships."""
+    for spread in session['questions']:
+        if not spread['cards']:
+            continue
+        groups = []
+        for pos, main in enumerate(spread['cards'], 1):
+            faces = []
+            for index, card in enumerate([main, *main['clarifiers']]):
+                role = 'Main' if index == 0 else f'Clarifier {index}'
+                faces.append(f'<div><small>{role}</small>{image(card)}'
+                             f'<small>{escape(card["card"])}</small></div>')
+            groups.append(f'<section><b>{pos:02}</b>{"".join(faces)}</section>')
+        heading = spread["question"] or "Spread " + str(spread["id"])
+        st.html(f'<p>{escape(heading)}</p>'
+                '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
+                '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
+                '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
+                '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
+                '</style><div class="spread-overview">' + ''.join(groups) + '</div>')
