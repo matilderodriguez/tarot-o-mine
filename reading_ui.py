@@ -239,22 +239,22 @@ def full_spread(session):
             faces = []
             for index, card in enumerate([main, *main['clarifiers']]):
                 role = 'Main' if index == 0 else f'Clarifier {index}'
-                faces.append(f'<div class="table-card" data-card="{pos}-{index}"><small>{role}</small>{image(card, tradition=tradition)}'
+                faces.append(f'<div class="panel-face"><small>{role}</small>{image(card, tradition=tradition)}'
                              f'<small>{escape(display_name(card, tradition))}</small></div>')
-            groups.append(f'<section><b>{pos:02}</b>{"".join(faces)}</section>')
+            groups.append(f'<section class="table-card table-panel" data-card="{pos}"><b>{pos:02}</b><div class="panel-grip" aria-label="Drag column">⠿ DRAG</div>{"".join(faces)}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
-        st.html(f'<p>{escape(heading)}</p><p style="font-size:11px">Drag cards to explore · tap to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
+        st.html(f'<p>{escape(heading)}</p><p style="font-size:11px">Drag the centre grip to move each panel · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
                 '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
                 '.three-card-layout{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}'
                 '.three-card-layout section{display:flex;flex-direction:column;align-items:stretch}'
-                '.three-card-layout .table-card:first-of-type{margin-bottom:4px}'
-                '.three-card-layout section:nth-child(1) .table-card:nth-of-type(2){margin-top:8px}'
+                '.three-card-layout .panel-face:first-of-type{margin-bottom:4px}'
+                '.three-card-layout section:nth-child(1) .panel-face:last-of-type{margin-top:8px}'
                 '.three-card-layout section:nth-child(2) .table-card:nth-of-type(2){margin-top:30px}'
                 '.three-card-layout section:nth-child(3) .table-card:nth-of-type(2){margin-top:16px}'
-                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
+                '.panel-grip{touch-action:none;cursor:grab;padding:12px 0;margin:4px 0;border:1px dashed currentColor;font-size:10px;letter-spacing:1px}.table-panel{background:var(--background-color,#171410)}.spread-overview{position:relative;isolation:isolate;overflow:visible}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
                 f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT + VIEWER_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
@@ -296,7 +296,7 @@ TABLE_SCRIPT = """
  new MutationObserver(restore).observe(document.body,{childList:true,subtree:true});
  restore();
  function begin(e){
-   const card=e.target.closest('.table-card');
+   const card=e.target.closest('.panel-grip')?.closest('.table-panel');
    if(!card || (e.pointerType === 'mouse' && e.button!==0) || active) return;
    card.style.zIndex=++z;
    active={card,id:e.pointerId,x:e.clientX,y:e.clientY,dx:Number(card.dataset.dx||0),dy:Number(card.dataset.dy||0),moved:false};
@@ -312,7 +312,7 @@ TABLE_SCRIPT = """
    const oldX=Number(a.card.dataset.dx||0),oldY=Number(a.card.dataset.dy||0);
    const baseX=rect.left-oldX,baseY=rect.top-oldY;
    const dx=Math.max(board.left-baseX,Math.min(board.right-baseX-rect.width,a.dx+x));
-   const dy=Math.max(board.top-baseY,Math.min(board.bottom-baseY-rect.height,a.dy+y));
+   const dy=Math.max(board.top-baseY-80,Math.min(board.bottom-baseY-rect.height+80,a.dy+y));
    a.card.dataset.dx=dx;a.card.dataset.dy=dy;
    a.card.style.transform='translate('+dx+'px,'+dy+'px)';
    e.preventDefault();
