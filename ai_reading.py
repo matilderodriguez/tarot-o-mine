@@ -142,7 +142,7 @@ def comparison_prompt(snapshot, context):
 
 
 def as_prompt(payload):
-    return INSTRUCTIONS + '\n\nRevealed spread data (JSON):\n' + json.dumps(
+    return ('HERMATHENA VISUAL ATLAS v2 — ACTIVE DECK: ' + payload['artwork_tradition'] + '\n' + ('THOTH MODE: interpret Crowley and Frieda Harris imagery and the printed Thoth titles. Never describe Rider–Waite scenes as Thoth imagery. Keep Book T as a separate historical correspondence layer.\n' if payload['artwork_tradition'] == 'Thoth' else 'RIDER–WAITE–SMITH MODE: interpret Pamela Colman Smith imagery.\n') + INSTRUCTIONS + '\n\nRevealed spread data (JSON):\n') + json.dumps(
         payload, ensure_ascii=False, indent=2)
 
 
