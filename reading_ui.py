@@ -244,7 +244,7 @@ def full_spread(session):
             grip = '<div class="panel-grip" aria-label="Drag column"><span aria-hidden="true">⠿</span></div>'
             groups.append(f'<section class="table-card table-panel" data-card="{pos}"><b>{pos:02}</b>{faces[0]}{grip}{"".join(faces[1:])}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
-        markup = (f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v5 · Drag ⠿ to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
+        markup = (f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v5 · HAPTIC EXP · Drag ⠿ to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
                 '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
@@ -357,20 +357,21 @@ TABLE_SCRIPT = """
 
 
 SPREAD_TABLE = st.components.v2.component(
-    'tarot_spread_table_v5',
+    'tarot_spread_table_v5_haptic',
     html='<div class="tarot-table-root"></div>',
     js="""export default function({data,parentElement}) {
       const root=parentElement.querySelector('.tarot-table-root');
       if(root.dataset.markup===data.markup)return;
       root.innerHTML=data.markup;root.dataset.markup=data.markup;
       let z=10;
+      function pulse(){try{if(typeof navigator.vibrate==='function' && navigator.vibrate(12))return;const input=document.createElement('input');input.type='checkbox';input.setAttribute('switch','');input.tabIndex=-1;input.style.cssText='position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';root.append(input);input.click();input.remove();}catch{}}
       for(const panel of root.querySelectorAll('.table-panel')){
         const grip=panel.querySelector('.panel-grip');
         let active=null,x=0,y=0;
         grip.style.touchAction='none';
-        function start(cx,cy){active={cx,cy,x,y};panel.style.zIndex=++z;panel.classList.add('dragging');}
+        function start(cx,cy){active={cx,cy,x,y};panel.style.zIndex=++z;panel.classList.add('dragging');pulse();}
         function move(cx,cy){if(!active)return;x=active.x+cx-active.cx;y=active.y+cy-active.cy;panel.style.transform='translate3d('+x+'px,'+y+'px,0)';}
-        function end(){active=null;panel.classList.remove('dragging');}
+        function end(){if(active)pulse();active=null;panel.classList.remove('dragging');}
         grip.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();start(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
         grip.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();move(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
         grip.addEventListener('touchend',end);grip.addEventListener('touchcancel',end);
