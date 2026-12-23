@@ -7,6 +7,7 @@ import streamlit as st
 
 from card_art import CARD_FILES
 from golden_dawn import CORRESPONDENCES
+from ai_reading import project_reading
 
 COPY_HANDLER = """
 function selectForManualCopy(box) {
@@ -131,9 +132,16 @@ def copy_chatgpt_prompt(session_id, prompt, language):
         }
 
 
+def display_name(card, tradition):
+    if tradition != 'Thoth':
+        return card['card']
+    sample = {'artwork_tradition': tradition, 'questions': [{'id': 1, 'question': '', 'parent': None, 'cards': [dict(card, clarifiers=[])]}]}
+    return project_reading(sample, 'English')['spreads'][0]['cards'][0]['display_name']
+
+
 def image(card, eager=False, tradition='Rider–Waite–Smith'):
     if tradition == 'Thoth':
-        return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{escape(card["card"])}<br><small>Thoth · symbolic reference</small></div>'
+        return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{escape(display_name(card, tradition))}<br><small>Thoth · symbolic reference</small></div>'
     title = escape(card['card'])
     filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp', safe='')
     # Use the repository's bundled assets via a stable HTTPS URL, avoiding
@@ -156,7 +164,7 @@ def card_group(card, position, total, show_position=True, tradition='Rider–Wai
                         for c, _ in pair)
         captions = ''
         for c, role in pair:
-            title = escape(c['card'])
+            title = escape(display_name(c, tradition))
             book_t = escape(CORRESPONDENCES[c['card']]['Golden Dawn'])
             note = f'<div class="clarifier-question">{escape(c["question"])}</div>' if c.get('question') else ''
             captions += (f'<div class="card-caption"><span>{role}</span><b>{title}</b>'
@@ -199,7 +207,7 @@ def full_spread(session):
             for index, card in enumerate([main, *main['clarifiers']]):
                 role = 'Main' if index == 0 else f'Clarifier {index}'
                 faces.append(f'<div><small>{role}</small>{image(card, tradition=tradition)}'
-                             f'<small>{escape(card["card"])}</small></div>')
+                             f'<small>{escape(display_name(card, tradition))}</small></div>')
             groups.append(f'<section><b>{pos:02}</b>{"".join(faces)}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
         st.html(f'<p>{escape(heading)}</p>'
