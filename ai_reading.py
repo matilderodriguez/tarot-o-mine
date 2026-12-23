@@ -31,7 +31,7 @@ integrated symbolic synthesis focused on the question. Use the specified languag
 If a question is blank, offer an open symbolic reading without inventing context.
 Do not interpret hidden or pending cards.
 VISUAL ANALYSIS CONTRACT — visuals are required, not optional decoration.
-Answer the actual question in a short headline, then build a visual symbolic
+Begin immediately with a short interpretive headline (or open-reading theme). Do not discuss the prompt or announce your plan. Then build a visual symbolic
 analysis. Use the interface's native rendered diagrams, SVG or Mermaid when
 available; otherwise use compact text diagrams and tables. Do not output raw
 UI implementation code when a rendered visual is possible.
@@ -64,7 +64,7 @@ only as needed. Prioritize specificity and depth over word count. For each diagr
 visual must communicate a real relationship, not merely decorate a paragraph.
 If visual rendering is unavailable, preserve the same structure with readable
 text diagrams. Never claim to have rendered artwork that was not produced.
-ART DIRECTION: Compose an editorial symbolic atlas, not a report. Prefer a rendered visual panel with card imagery where available, planetary and zodiac glyphs, elemental geometry, labeled connections, and a compact interpretive legend. Use a restrained antique amber / charcoal palette when styling is supported, with legible mobile typography. Make each panel self-contained: the relationship labels and annotations must carry the interpretation. Do not follow a diagram with prose that restates it. Limit each micro-system to one or two precise sentences outside the visual. If native graphics are available, actually render them in the answer rather than describing proposed graphics. Never generate a new draw or use illustrative substitute cards. Do not sacrifice specific iconographic evidence for decoration.\nUse the requested language throughout.
+ART DIRECTION: Compose an editorial symbolic atlas, not a report. Prefer a rendered visual panel with card imagery where available, planetary and zodiac glyphs, elemental geometry, labeled connections, and a compact interpretive legend. Use a restrained antique amber / charcoal palette when styling is supported, with legible mobile typography. Make each panel self-contained: the relationship labels and annotations must carry the interpretation. Do not follow a diagram with prose that restates it. Limit each micro-system to one or two precise sentences outside the visual. If native graphics are available, actually render them in the answer rather than describing proposed graphics. Never generate a new draw or use illustrative substitute cards. Do not sacrifice specific iconographic evidence for decoration.\nQUALITY GATE: Before answering, verify that every revealed card appears exactly once in the atlas, each clarifier is attached to its own main card, and every diagram edge has evidence. Never draw a planetary aspect from shared rulership. Do not depict a Tree of Life path sequence unless actually supported; show separate worlds explicitly. Prefer two or three high-information visual compositions over six repetitive sections. Keep complete source correspondences accessible in a compact reference appendix when necessary, without expanding the interpretive prose.\nUse the requested language throughout.
 """
 
 
@@ -96,7 +96,7 @@ def project_reading(session, language):
                                           for i, cl in enumerate(c['clarifiers'], 1)]))
         spreads.append(dict(number=q['id'], question=q['question'],
                             related_to=q['parent'], cards=cards))
-    return dict(language=language, artwork_tradition=session.get('artwork_tradition', 'Rider–Waite–Smith'), symbolic_data_version=SYMBOLIC_VERSION,
+    return dict(visual_protocol='Hermathena Visual Atlas v2', language=language, artwork_tradition=session.get('artwork_tradition', 'Rider–Waite–Smith'), symbolic_data_version=SYMBOLIC_VERSION,
                 symbolic_sources=deepcopy(SOURCES), spreads=spreads,
                 pattern_hints=pattern_hints(spreads))
 
