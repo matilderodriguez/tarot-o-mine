@@ -106,8 +106,9 @@ def question_title(q):
 def export_session(s):
     result=deepcopy({k:v for k,v in s.items() if k not in ('piles','remaining')})
     result['cards_remaining']=len(s['remaining'])
+    result.setdefault('artwork_tradition', 'Rider–Waite–Smith')
     result['engine']='Python secrets + Fisher-Yates; draws without replacement'
     if s.get('mode') == 'quick':
         result['engine'] += '; sequential three-pile cut; selected pile reshuffled'
-    result['reading_instructions']='Interpret only the drawn cards. Read main cards and their clarifiers together, integrate related questions, consider Rider-Waite imagery, symbolism and tensions. Do not invent cards or claim to know private thoughts or predict actual outcomes.'
+    result['reading_instructions']='Interpret only the drawn cards. Read main cards and their clarifiers together, integrate related questions, consider imagery of the selected artwork tradition, Golden Dawn correspondences, symbolism and tensions. Use rendered spread and relationship diagrams where supported, with concise prose. Do not invent cards or claim to know private thoughts or predict actual outcomes.'
     return result
