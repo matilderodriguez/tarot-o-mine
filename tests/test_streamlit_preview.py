@@ -103,3 +103,16 @@ class StreamlitPreviewTest(unittest.TestCase):
         self.assertEqual(clarifiers[0]['question'], 'What helps?')
         at.button(key='all1').click().run()
         self.assertEqual(len(at.session_state['reading']['questions'][0]['cards']), 3)
+
+    def test_thoth_selection_survives_reading_navigation(self):
+        at = self.make_app()
+        at.radio(key='deck_selector').set_value('Thoth').run()
+        at.button(key='quick_full').click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state['reading']['artwork_tradition'], 'Thoth')
+        before = copy.deepcopy(at.session_state['reading'])
+        button(at, 'Hermathena').click().run()
+        self.assertFalse(at.exception)
+        button(at, 'Back to reading').click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state['reading'], before)
