@@ -204,13 +204,55 @@ def full_spread(session):
             faces = []
             for index, card in enumerate([main, *main['clarifiers']]):
                 role = 'Main' if index == 0 else f'Clarifier {index}'
-                faces.append(f'<div><small>{role}</small>{image(card, tradition=tradition)}'
+                faces.append(f'<div class="table-card"><small>{role}</small>{image(card, tradition=tradition)}'
                              f'<small>{escape(display_name(card, tradition))}</small></div>')
             groups.append(f'<section><b>{pos:02}</b>{"".join(faces)}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
-        st.html(f'<p>{escape(heading)}</p>'
+        st.html(f'<p>{escape(heading)}</p><p style="font-size:11px">Drag cards to explore · tap to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
                 '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
-                '</style><div class="spread-overview">' + ''.join(groups) + '</div>')
+                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 8px 8px #0008)}'
+                '</style><div class="spread-overview">' + ''.join(groups) + '</div>' + TABLE_SCRIPT, unsafe_allow_javascript=True)
+
+TABLE_SCRIPT = """
+<script>
+(() => {
+ if(window.tarotTableReady) return;
+ window.tarotTableReady=true;
+ let active=null, z=1;
+ document.addEventListener('pointerdown', e=>{
+   const card=e.target.closest('.table-card');
+   if(!card || e.button!==0) return;
+   active={card,id:e.pointerId,x:e.clientX,y:e.clientY,dx:Number(card.dataset.dx||0),dy:Number(card.dataset.dy||0),moved:false};
+ });
+ document.addEventListener('pointermove', e=>{
+   if(!active || active.id!==e.pointerId) return;
+   const a=active, x=e.clientX-a.x,y=e.clientY-a.y;
+   if(!a.moved && Math.hypot(x,y)<7) return;
+   if(!a.moved){a.moved=true;a.card.setPointerCapture(e.pointerId);a.card.classList.add('dragging');a.card.style.zIndex=++z;navigator.vibrate?.(12);}
+   a.card.dataset.dx=a.dx+x;a.card.dataset.dy=a.dy+y;
+   a.card.style.transform='translate('+ (a.dx+x)+'px,'+(a.dy+y)+'px)';
+   e.preventDefault();
+ },{passive:false});
+ function finish(e){
+   if(!active || active.id!==e.pointerId) return;
+   const a=active;active=null;a.card.classList.remove('dragging');
+   if(a.moved){a.card.dataset.suppress=String(Date.now()+450);navigator.vibrate?.(8);}
+ }
+ document.addEventListener('pointerup',finish);
+ document.addEventListener('pointercancel',finish);
+ document.addEventListener('dragstart',e=>{if(e.target.closest('.table-card'))e.preventDefault();});
+ document.addEventListener('click',e=>{
+   const card=e.target.closest('.table-card');
+   if(card && Number(card.dataset.suppress||0)>Date.now()){e.preventDefault();e.stopImmediatePropagation();}
+   if(e.target.closest('.table-reset')){
+     const board=e.target.nextElementSibling;
+     const root=board?.matches('.spread-overview')?board:e.target.parentElement;
+     root.querySelectorAll('.table-card').forEach(c=>{c.style.transform='';c.style.zIndex='';delete c.dataset.dx;delete c.dataset.dy;});
+   }
+ },true);
+})();
+</script>
+"""
