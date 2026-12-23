@@ -138,26 +138,51 @@ def display_name(card, tradition):
     return deck_display_name(card['card'], tradition)
 
 
+VIEWER_SCRIPT = """
+<script>
+(() => {
+ if(window.tarotViewerReady) return;
+ window.tarotViewerReady=true;
+ document.addEventListener('click', e => {
+   const trigger=e.target.closest('.tarot-image-link');
+   if(!trigger || e.defaultPrevented) return;
+   const card=trigger.closest('.table-card');
+   if(card && Number(card.dataset.suppress||0)>Date.now()) return;
+   if(!HTMLDialogElement.prototype.showModal) return;
+   e.preventDefault();
+   const dialog=document.createElement('dialog');
+   dialog.setAttribute('aria-label',trigger.querySelector('img').alt);
+   dialog.style.cssText='position:fixed;inset:0;margin:auto;max-width:96vw;max-height:96dvh;padding:8px;background:#171410;color:#e4c28a;border:1px solid #c8a56a;border-radius:8px;overflow:auto;text-align:center';
+   const close=document.createElement('button');
+   close.textContent='Close ×';close.style.cssText='display:block;margin:0 auto 8px;padding:8px 18px';
+   const img=trigger.querySelector('img').cloneNode();
+   img.style.cssText='display:block;width:auto;height:auto;max-width:90vw;max-height:82dvh;object-fit:contain;margin:auto';
+   dialog.append(close,img);document.body.append(dialog);
+   close.onclick=()=>dialog.close();
+   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+   dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus();},{once:true});
+   dialog.showModal();close.focus();
+ });
+})();
+</script>
+"""
+
 def image(card, eager=False, tradition='Rider–Waite–Smith'):
+    title = escape(display_name(card, tradition))
+    filename = Path(CARD_FILES[card['card']]).stem + '.webp'
     if tradition == 'Thoth':
-        asset = Path(__file__).resolve().parent / 'static' / 'thoth' / (Path(CARD_FILES[card['card']]).stem + '.webp')
-        if asset.is_file():
-            encoded = b64encode(asset.read_bytes()).decode('ascii')
-            source = 'data:image/webp;base64,' + encoded
-            title = escape(display_name(card, tradition))
-            return (f'<details class="thoth-art"><summary aria-label="Expand image: {title}">'
-                    f'<img src="{source}" alt="{title}" loading="lazy" decoding="async"></summary>'
-                    f'<a href="{source}" download="{escape(asset.name)}">Save original image</a></details>')
-        return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{escape(display_name(card, tradition))}<br><small>Thoth · symbolic reference</small></div>'
-    title = escape(card['card'])
-    filename = quote(Path(CARD_FILES[card['card']]).stem + '.webp', safe='')
-    # Use the repository's bundled assets via a stable HTTPS URL, avoiding
-    # Streamlit's static path routing and large rerun payloads.
-    source = ('https://raw.githubusercontent.com/matilderodriguez/tarot-o-mine/'
-              '374b0a1d047b2585a7259e98340ae7fcfc174310/static/cards/' + filename)
-    return (f'<a href="{source}" target="_blank" rel="noopener noreferrer" '
+        asset = Path(__file__).resolve().parent / 'static' / 'thoth' / filename
+        if not asset.is_file():
+            return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{title}<br><small>Thoth · symbolic reference</small></div>'
+        source = 'data:image/webp;base64,' + b64encode(asset.read_bytes()).decode('ascii')
+        fallback = f'download="{escape(filename)}"'
+    else:
+        source = ('https://raw.githubusercontent.com/matilderodriguez/tarot-o-mine/'
+                  '374b0a1d047b2585a7259e98340ae7fcfc174310/static/cards/' + quote(filename, safe=''))
+        fallback = 'target="_blank" rel="noopener noreferrer"'
+    return (f'<a class="tarot-image-link" href="{source}" {fallback} '
             f'aria-label="Open full image: {title}"><img src="{source}" alt="{title}" '
-            'loading="eager" decoding="async"></a>')
+            f'loading="{"eager" if eager else "lazy"}" decoding="async"></a>')
 
 
 def card_group(card, position, total, show_position=True, tradition='Rider–Waite–Smith'):
@@ -182,7 +207,7 @@ def card_group(card, position, total, show_position=True, tradition='Rider–Wai
     counter = f'{position:02} / {total:02}'
     label = f'<div class="position">{counter}</div>' if show_position else ''
     st.html(f'<section class="mounted-group" data-counter="{counter}" aria-label="Main card {position} of {total}">'
-            f'{label}<div class="carrier">{screws}{"".join(rows)}</div></section>')
+            f'{label}<div class="carrier">{screws}{"".join(rows)}</div></section>' + VIEWER_SCRIPT, unsafe_allow_javascript=True)
 
 
 def terminal_lines(session, spread):
@@ -224,7 +249,7 @@ def full_spread(session):
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
                 '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
-                f'</style><div class="spread-overview" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT, unsafe_allow_javascript=True)
+                f'</style><div class="spread-overview" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT + VIEWER_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
 <script>
