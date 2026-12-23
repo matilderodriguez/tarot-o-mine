@@ -254,7 +254,7 @@ def full_spread(session):
                 '.three-card-layout section:nth-child(1) .table-card:nth-of-type(2){margin-top:8px}'
                 '.three-card-layout section:nth-child(2) .table-card:nth-of-type(2){margin-top:30px}'
                 '.three-card-layout section:nth-child(3) .table-card:nth-of-type(2){margin-top:16px}'
-                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
+                '.spread-overview{position:relative;isolation:isolate}.table-card{position:relative;touch-action:none;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
                 f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>' + TABLE_SCRIPT + VIEWER_SCRIPT, unsafe_allow_javascript=True)
 
 TABLE_SCRIPT = """
@@ -264,6 +264,8 @@ TABLE_SCRIPT = """
  window.tarotTableReady=true;
  let active=null, z=1;
  const layouts=new Map();
+ function pulse(ms){try{if(typeof navigator.vibrate==='function')navigator.vibrate(ms);}catch{}}
+ function touchPointer(t){return {target:t.target,pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,pointerType:'touch',button:0,preventDefault:()=>{}};}
  function constrain(card){
    const board=card.closest('.spread-overview');
    if(!board)return;
@@ -293,18 +295,18 @@ TABLE_SCRIPT = """
  }
  new MutationObserver(restore).observe(document.body,{childList:true,subtree:true});
  restore();
- document.addEventListener('pointerdown', e=>{
+ function begin(e){
    const card=e.target.closest('.table-card');
-   if(!card || e.button!==0 || active) return;
+   if(!card || (e.pointerType === 'mouse' && e.button!==0) || active) return;
    card.style.zIndex=++z;
    active={card,id:e.pointerId,x:e.clientX,y:e.clientY,dx:Number(card.dataset.dx||0),dy:Number(card.dataset.dy||0),moved:false};
- });
- document.addEventListener('pointermove', e=>{
+ }
+ function move(e){
    if(!active || active.id!==e.pointerId) return;
    if(!active.card.isConnected){active=null;return;}
    const a=active, x=e.clientX-a.x,y=e.clientY-a.y;
    if(!a.moved && Math.hypot(x,y)<7) return;
-   if(!a.moved){a.moved=true;try{a.card.setPointerCapture(e.pointerId);}catch{}a.card.classList.add('dragging');a.card.style.zIndex=++z;navigator.vibrate?.(12);}
+   if(!a.moved){a.moved=true;if(e.pointerType!=='touch'){try{a.card.setPointerCapture(e.pointerId);}catch{}}a.card.classList.add('dragging');a.card.style.zIndex=++z;pulse(12);}
    const board=a.card.closest('.spread-overview').getBoundingClientRect();
    const rect=a.card.getBoundingClientRect();
    const oldX=Number(a.card.dataset.dx||0),oldY=Number(a.card.dataset.dy||0);
@@ -314,7 +316,7 @@ TABLE_SCRIPT = """
    a.card.dataset.dx=dx;a.card.dataset.dy=dy;
    a.card.style.transform='translate('+dx+'px,'+dy+'px)';
    e.preventDefault();
- },{passive:false});
+ }
  function finish(e){
    if(!active || active.id!==e.pointerId) return;
    const a=active;active=null;a.card.classList.remove('dragging');
@@ -324,11 +326,16 @@ TABLE_SCRIPT = """
        if(!layouts.has(board.dataset.board))layouts.set(board.dataset.board,new Map());
        layouts.get(board.dataset.board).set(a.card.dataset.card,{x:a.card.dataset.dx,y:a.card.dataset.dy,z:a.card.style.zIndex});
      }
-     a.card.dataset.suppress=String(Date.now()+450);navigator.vibrate?.(8);}
+     a.card.dataset.suppress=String(Date.now()+450);pulse(8);}
  }
- document.addEventListener('pointerup',finish);
- document.addEventListener('pointercancel',finish);
- document.addEventListener('lostpointercapture',finish);
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')begin(e);});
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e);},{passive:false});
+ document.addEventListener('touchstart',e=>{if(e.touches.length===1)begin(touchPointer(e.changedTouches[0]));},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!active)return;for(const t of e.changedTouches){if(t.identifier===active.id){move(touchPointer(t));if(active?.moved && e.cancelable)e.preventDefault();}}},{passive:false});
+ for(const type of ['touchend','touchcancel'])document.addEventListener(type,e=>{for(const t of e.changedTouches)finish(touchPointer(t));},{passive:true});
+ document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')finish(e);});
+ document.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')finish(e);});
+ document.addEventListener('lostpointercapture',e=>{if(e.pointerType!=='touch')finish(e);});
  window.addEventListener('blur',()=>{if(active){active.card.classList.remove('dragging');active=null;}});
  document.addEventListener('dragstart',e=>{if(e.target.closest('.table-card'))e.preventDefault();});
  document.addEventListener('click',e=>{
