@@ -24,13 +24,34 @@ function selectForManualCopy(box) {
     status.textContent = 'Use your device’s Copy command on the selected text.';
 }
 
-async function copyFrom(box) {
-    try {
-        await navigator.clipboard.writeText(box.querySelector('textarea').value);
-        box.querySelector('[role=status]').textContent = 'Copied.';
-    } catch {
-        selectForManualCopy(box);
+async function writeClipboard(field) {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(field.value);
+            return true;
+        } catch (_) {}
     }
+    const box = field.closest('.copy-control');
+    const fallback = box.querySelector('details');
+    fallback.classList.add('is-visible');
+    fallback.open = true;
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    try {
+        if (document.execCommand('copy')) {
+            fallback.open = false;
+            fallback.classList.remove('is-visible');
+            return true;
+        }
+    } catch (_) {}
+    selectForManualCopy(box);
+    return false;
+}
+
+async function copyFrom(box) {
+    if (await writeClipboard(box.querySelector('textarea')))
+        box.querySelector('[role=status]').textContent = 'Copied.';
 }
 """
 
@@ -94,12 +115,13 @@ CHATGPT_COPY = st.components.v2.component(
             let chat;
             try {
                 // Both operations must start in the original click for Safari.
-                const copying = navigator.clipboard.writeText(field.value);
+                const copying = writeClipboard(field);
                 if (data.open_chatgpt) chat = window.open('about:blank', '_blank');
                 if (chat) chat.opener = null;
-                await copying;
+                const copied = await copying;
+                if (!copied) throw new Error('Clipboard unavailable');
             } catch {
-                chat?.close();
+                if (chat && !chat.closed) chat.location.replace(link.href);
                 selectForManualCopy(box);
                 if (data.open_chatgpt) link.hidden = false;
                 setTriggerValue('prepared', data);
