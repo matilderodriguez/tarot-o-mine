@@ -27,3 +27,20 @@ class VisualExportTests(unittest.TestCase):
             self.assertIn('ACTIVE DECK: ' + tradition, as_prompt(p))
             self.assertIn('QUALITY GATE', as_prompt(p))
             self.assertEqual(fingerprint(p), fingerprint(project_reading(s, 'Spanish')))
+
+    def test_engine_comparison_preserves_spread(self):
+        from copy import deepcopy
+        s = quick_reading('Full Deck', 3, 1)
+        for deck in ('Thoth', 'Rider–Waite–Smith'):
+            s['artwork_tradition'] = deck
+            before = deepcopy(s)
+            classic = project_reading(s, 'Spanish', 'v2')
+            structural = project_reading(s, 'Spanish', 'v3')
+            self.assertEqual(s, before)
+            self.assertEqual(classic['spreads'], structural['spreads'])
+            self.assertIn('STRUCTURAL INTELLIGENCE v3', as_prompt(structural))
+            self.assertIn('counterexamples', as_prompt(structural))
+            self.assertIn('ACTIVE DECK: ' + deck, as_prompt(structural))
+            self.assertNotEqual(fingerprint(classic), fingerprint(structural))
+        with self.assertRaises(ValueError):
+            project_reading(s, 'Spanish', 'unknown')
