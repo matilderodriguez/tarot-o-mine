@@ -105,13 +105,15 @@ def render_ai(session, on_back, on_reset):
                         horizontal=True, key='tarot_ai_language',
                         label_visibility='collapsed')
     st.session_state.interpretation_language = language
-    payload = project_reading(session, language)
+    engine = st.radio('Intelligence engine', ['v2', 'v3'], format_func=lambda v: 'Visual Atlas v2' if v == 'v2' else 'Structural Intelligence v3', horizontal=True, key='hermathena_engine_widget', index=0 if st.session_state.get('hermathena_engine', 'v2') == 'v2' else 1)
+    st.session_state.hermathena_engine = engine
+    payload = project_reading(session, language, engine)
     prompt = as_prompt(payload)
-    st.caption('VISUAL ATLAS v2 · ' + payload['artwork_tradition'] + ' · illustrated diagrams + concise synthesis')
+    st.caption(payload['visual_protocol'] + ' · ' + payload['artwork_tradition'])
     copy_chatgpt_prompt(session['id'], prompt, language)
-    with st.expander('Inspect export · Visual Atlas v2'):
+    with st.expander('Inspect export · ' + engine):
         st.code(prompt, language=None)
-        st.download_button('Download visual reading prompt', prompt, file_name='hermathena-visual-atlas-v2.txt', mime='text/plain')
+        st.download_button('Download visual reading prompt', prompt, file_name=f'hermathena-{engine}.txt', mime='text/plain')
     with st.container(key='hermathena_navigation', horizontal=True, vertical_alignment='center'):
         st.button('Back to reading', on_click=on_back)
         if st.button('User Guide', key='hermathena_guide'):
