@@ -80,6 +80,7 @@ CHATGPT_COPY = st.components.v2.component(
         const field = box.querySelector('textarea');
         const status = box.querySelector('[role=status]');
         const link = parentElement.querySelector('.chatgpt-fallback-link');
+        box.querySelector('button').firstChild.textContent = data.label || 'Copy & Open ChatGPT';
         if (field.value !== data.prompt) {
             field.value = data.prompt;
             status.textContent = '';
@@ -94,21 +95,21 @@ CHATGPT_COPY = st.components.v2.component(
             try {
                 // Both operations must start in the original click for Safari.
                 const copying = navigator.clipboard.writeText(field.value);
-                chat = window.open('about:blank', '_blank');
+                if (data.open_chatgpt) chat = window.open('about:blank', '_blank');
                 if (chat) chat.opener = null;
                 await copying;
             } catch {
                 chat?.close();
                 selectForManualCopy(box);
-                link.hidden = false;
+                if (data.open_chatgpt) link.hidden = false;
                 setTriggerValue('prepared', data);
                 return;
             }
 
-            status.textContent = 'Copied. Paste the prompt in ChatGPT.';
+            status.textContent = data.open_chatgpt ? 'Copied. Paste the prompt in ChatGPT.' : 'Copied.';
             setTriggerValue('prepared', data);
             if (chat && !chat.closed) chat.location.replace(link.href);
-            else link.hidden = false;
+            else if (data.open_chatgpt) link.hidden = false;
         };
     }
     """,
@@ -117,13 +118,13 @@ CHATGPT_COPY = st.components.v2.component(
 
 
 def copy_control(label, value):
-    st.html(COPY_MARKUP.format(style='', label=escape(label), value=escape(value)))
+    CHATGPT_COPY(key='copy_' + sha256((label + '\\n' + value).encode('utf-8')).hexdigest()[:20], data=dict(label=label, prompt=value, open_chatgpt=False), on_prepared_change=lambda: None)
 
 
 def copy_chatgpt_prompt(session_id, prompt, language):
     submitted = CHATGPT_COPY(
         key='chatgpt_prompt_copy_' + sha256((session_id + '\n' + prompt).encode('utf-8')).hexdigest()[:20],
-        data=dict(session_id=session_id, prompt=prompt, language=language),
+        data=dict(session_id=session_id, prompt=prompt, language=language, open_chatgpt=True),
         on_prepared_change=lambda: None,
     ).prepared
     if (isinstance(submitted, dict) and submitted.get('session_id') == session_id
