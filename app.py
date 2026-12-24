@@ -171,9 +171,10 @@ else:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
                 st.button('Hermathena', on_click=go, args=('hermathena',))
     if revealed:
-        st.caption('VISUAL ATLAS v2 · ' + s.get('artwork_tradition', 'Rider–Waite–Smith'))
+        engine = state.get('hermathena_engine', 'v2')
+        st.caption(('VISUAL ATLAS v2' if engine == 'v2' else 'STRUCTURAL INTELLIGENCE v3') + ' · ' + s.get('artwork_tradition', 'Rider–Waite–Smith'))
         language = state.get('interpretation_language', 'English')
-        copy_control('Copy Visual Atlas prompt', as_prompt(project_reading(s, language)))
+        copy_control('Copy selected engine prompt', as_prompt(project_reading(s, language, engine)))
         if st.toggle('View Full Spread', key='show_full_spread'):
             from reading_ui import full_spread
 
