@@ -171,7 +171,8 @@ else:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
                 st.button('Hermathena', on_click=go, args=('hermathena',))
     if revealed:
-        engine = state.get('hermathena_engine', 'v2')
+        engine = st.radio('Intelligence engine', ['v2', 'v3'], format_func=lambda v: 'Visual Atlas v2' if v == 'v2' else 'Structural Intelligence v3', horizontal=True, key='reading_engine_widget', index=0 if state.get('hermathena_engine', 'v2') == 'v2' else 1)
+        state.hermathena_engine = engine
         st.caption(('VISUAL ATLAS v2' if engine == 'v2' else 'STRUCTURAL INTELLIGENCE v3') + ' · ' + s.get('artwork_tradition', 'Rider–Waite–Smith'))
         language = state.get('interpretation_language', 'English')
         copy_control('Copy selected engine prompt', as_prompt(project_reading(s, language, engine)))
