@@ -112,5 +112,17 @@ class StructuralIntegration(unittest.TestCase):
         result=analyze([load(json.dumps(raw),CORRESPONDENCES)])
         self.assertTrue(any(p["kind"]=="partial analogy" for p in result["patterns"]))
 
+
+    def test_four_card_graph_preserves_all_witnesses(self):
+        from hermathena.integrated import build_relation_graph
+        nodes=[dict(id=str(i)) for i in range(4)]
+        labels={str(i):str(i) for i in range(4)}
+        edges=[dict(source="0",target="2",kind="adjacent decan analogy",
+                    evidence=[dict(left=dict(cards=["0","1"]),right=dict(cards=["2","3"]))])]
+        graph=build_relation_graph(nodes,labels,edges)
+        for i in range(4):
+            self.assertIn(f"relation0 -- n{i} [style=dashed]",graph)
+        self.assertNotIn("n0 -- n2",graph)
+
 if __name__=="__main__":
     unittest.main()
