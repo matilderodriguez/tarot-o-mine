@@ -1,2 +1,2 @@
-streamlit
-plotly
+streamlit>=1.67,<2
+graphviz>=0.20,<1
