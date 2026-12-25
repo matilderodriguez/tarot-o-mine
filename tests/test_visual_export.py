@@ -38,8 +38,8 @@ class VisualExportTests(unittest.TestCase):
             structural = project_reading(s, 'Spanish', 'v3')
             self.assertEqual(s, before)
             self.assertEqual(classic['spreads'], structural['spreads'])
-            self.assertEqual(as_prompt(classic).split('\n\nRevealed spread data (JSON):\n', 1)[0],
-                             as_prompt(structural).split('\n\nRevealed spread data (JSON):\n', 1)[0])
+            self.assertIn('STRUCTURAL INTELLIGENCE v3', as_prompt(structural))
+            self.assertIn('counterexamples', as_prompt(structural))
             self.assertIn('ACTIVE DECK: ' + deck, as_prompt(structural))
             self.assertNotEqual(fingerprint(classic), fingerprint(structural))
         with self.assertRaises(ValueError):
