@@ -22,3 +22,14 @@ For case C use canonical input names 8 of Pentacles and The Magician; display na
 - A missing meaningful pattern is acceptable; fabricated novelty is not.
 
 Actual model outputs and mobile rendering must be reviewed before claiming qualitative validation. Automated tests only establish software behavior.
+
+## Editorial experiment: paired baseline and candidate
+
+Baseline: cc7c198caa21506758d35c63c1ca93b70389f6bf.
+Candidate: experiment/editorial-readings. The application UI and export schema are out of scope.
+
+Run `python -m hermathena.export_evaluation OUTPUT_DIR` on the candidate. To produce baseline prompts, use the same exporter in a separate baseline checkout (copy only hermathena/export_evaluation.py into that checkout). Compare corresponding JSON files for exact equality before evaluating responses. Case B remains a separate cross-session test.
+
+For each of A, C and D, run baseline V2, candidate V2, baseline V3 and candidate V3 in fresh chats with the same model and reasoning setting. Do not expose other responses or version labels to the model. Save all twelve responses and inspect mobile rendering. Compare within each engine first, then assess differentiation between engines. Record exact examples of depth, relevance, redundancy, evidence quality and visual usefulness; reject any loss of card or question fidelity. Do not publish on the basis of automated regression tests alone.
+
+The exporter and tests do not invoke a model or establish qualitative improvement.
