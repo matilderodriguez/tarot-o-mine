@@ -10,6 +10,14 @@ from ai_ui import render_ai
 from ai_reading import as_prompt, project_reading
 from engine import (DECKS, add_other_piles, add_question, clarify, draw_main,
                     export_session, new_session, pending, quick_reading, select_pile)
+# Streamlit reruns the entrypoint but may retain imported modules after deployment.
+import importlib
+import card_art
+if not hasattr(card_art, 'thoth_artwork_url'):
+    importlib.reload(card_art)
+import reading_ui
+if not hasattr(reading_ui, 'thoth_artwork_url'):
+    importlib.reload(reading_ui)
 from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines
 from user_guide import show_user_guide
 
