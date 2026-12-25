@@ -1,0 +1,42 @@
+import json
+import streamlit as st
+from golden_dawn import CORRESPONDENCES
+from hermathena.mercury import load
+from hermathena.pallas import analyze
+
+def render_structural(payload):
+    try:
+        current=load(json.dumps(payload),CORRESPONDENCES)
+    except (ValueError, KeyError, TypeError) as exc:
+        st.warning("Structural analysis unavailable: "+str(exc))
+        return
+    sessions={current["id"]:current}
+    for file in st.file_uploader("Compare previous readings (optional)",type=["json","txt"],accept_multiple_files=True,key="structural_compare"):
+        try:
+            other=load(file.getvalue().decode("utf-8-sig"),CORRESPONDENCES)
+            sessions[other["id"]]=other
+        except (ValueError,KeyError,TypeError) as exc:
+            st.warning(str(exc))
+    result=analyze(list(sessions.values()))
+    nodes=result["nodes"]
+    labels={n["id"]:f'{n["card"]} · Q{n["question"]}/P{n["position"]}/{n["ordinal"]} · {n["session"][:6]}' for n in nodes}
+    st.caption("Computed symbolic relations, not interpretive conclusions.")
+    for session in sessions.values():
+        for warning in session["warnings"]: st.caption(warning)
+    kinds=sorted({e["kind"] for e in result["edges"]})
+    selected=st.multiselect("Relations",kinds,default=kinds,key="structural_kinds")
+    fields=sorted({k for n in nodes for k in n["fields"]})
+    field=st.selectbox("Attribute",["All"]+fields,key="structural_field")
+    edges=[e for e in result["edges"] if e["kind"] in selected and (field=="All" or isinstance(e["evidence"],list) and any((isinstance(v,dict) and v.get("attribute")==field) or (isinstance(v,(tuple,list)) and v[0]==field) for v in e["evidence"]))]
+    ids={n["id"]:f"n{i}" for i,n in enumerate(nodes)}
+    lines=["graph G {"]
+    for key,label in labels.items(): lines.append(ids[key]+" [label="+json.dumps(label)+"];")
+    for e in edges: lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
+    lines.append("}")
+    st.graphviz_chart("\n".join(lines))
+    if edges:
+        index=st.selectbox("Inspect connection",range(len(edges)),format_func=lambda i:labels[edges[i]["source"]]+" / "+labels[edges[i]["target"]]+" · "+edges[i]["kind"])
+        st.json(edges[index]["evidence"])
+    with st.expander("Structural patterns"):
+        st.json(result["patterns"])
+    st.download_button("Export pattern registry",json.dumps(result,ensure_ascii=False,indent=2),"hermathena-patterns.json","application/json")
