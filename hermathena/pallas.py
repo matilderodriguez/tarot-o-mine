@@ -11,11 +11,18 @@ def analyze(sessions):
             for n in g[1:]: edge(g[0],n,'clarification',{'position':n['position'],'ordinal':n['ordinal']})
     for a,b in combinations(nodes.values(),2):
         shared=[]
-        for k in a['fields'].keys() & b['fields'].keys():
+        for k in sorted(a['fields'].keys() & b['fields'].keys()):
             x,y=a['fields'][k],b['fields'][k]
             if x['value']==y['value'] and x['version']==y['version']:
                 shared.append(dict(attribute=k,left=x,right=y))
         if shared: edge(a,b,'recurrence',shared)
+        ea,eb=a['fields'].get('Element'),b['fields'].get('Element')
+        if ea and eb and ea['version']==eb['version']:
+            pair=frozenset((ea['value'],eb['value']))
+            if pair in (frozenset(('Fire','Air')),frozenset(('Water','Earth'))):
+                edge(a,b,'elemental complement',[dict(attribute='Element',left=ea,right=eb,rule='Fire–Air or Water–Earth; configured symbolic pairing, not semantic agreement')])
+            elif pair in (frozenset(('Fire','Water')),frozenset(('Air','Earth'))):
+                edge(a,b,'elemental opposition',[dict(attribute='Element',left=ea,right=eb,rule='Fire–Water or Air–Earth; configured symbolic pairing, not semantic contradiction')])
         if a['card']==b['card']: edge(a,b,'card identity',{'card':a['card']})
         if shared and a['role']!=b['role'] and a['session']!=b['session']:
             edge(a,b,'cross-role recurrence',shared)
@@ -32,6 +39,7 @@ def analyze(sessions):
         swaps=[k for k in common if x[k]=={'main'} and y[k]=={'clarifier'} or x[k]=={'clarifier'} and y[k]=={'main'}]
         if common:
             patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=common))
+            edge(a[0],b[0],'partial analogy',common)
         if swaps:
             patterns.append(dict(kind='role displacement',left=a[0]['id'],right=b[0]['id'],evidence=swaps))
             edge(a[0],b[0],'role displacement',swaps)
