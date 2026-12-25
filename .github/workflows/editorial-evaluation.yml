@@ -1,0 +1,42 @@
+name: Editorial evaluation pack
+on:
+  push:
+    branches:
+      - experiment/hermathena-recovery
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 98e6c640427d6395a6e805a896976747104a72f0
+          path: baseline-checkout
+      - name: Export candidate and baseline
+        run: |
+          python -m hermathena.export_evaluation "$GITHUB_WORKSPACE/evaluation/candidate"
+          cp hermathena/export_evaluation.py baseline-checkout/hermathena/
+          cd baseline-checkout
+          python -m hermathena.export_evaluation "$GITHUB_WORKSPACE/evaluation/baseline"
+      - name: Verify identical source data
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          base = Path("evaluation/baseline")
+          candidate = Path("evaluation/candidate")
+          assert len(list(base.glob("*.json"))) == 10
+          assert len(list(candidate.glob("*.json"))) == 6
+          for p in base.glob("*.json"):
+              assert json.loads(p.read_text()) == json.loads((candidate / p.name).read_text()), p.name
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paired-editorial-evaluation
+          path: evaluation/
