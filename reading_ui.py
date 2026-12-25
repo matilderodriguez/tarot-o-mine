@@ -25,14 +25,9 @@ function selectForManualCopy(box) {
 }
 
 async function writeClipboard(field) {
-    if (navigator.clipboard?.writeText) {
-        try {
-            await navigator.clipboard.writeText(field.value);
-            return true;
-        } catch (_) {}
-    }
     const box = field.closest('.copy-control');
     const fallback = box.querySelector('details');
+    // Try the synchronous path while the original click is still active.
     fallback.classList.add('is-visible');
     fallback.open = true;
     field.focus();
@@ -45,6 +40,14 @@ async function writeClipboard(field) {
             return true;
         }
     } catch (_) {}
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(field.value);
+            fallback.open = false;
+            fallback.classList.remove('is-visible');
+            return true;
+        } catch (_) {}
+    }
     selectForManualCopy(box);
     return false;
 }
@@ -112,26 +115,21 @@ CHATGPT_COPY = st.components.v2.component(
         }
 
         box.querySelector('button').onclick = async () => {
-            let chat;
-            try {
-                // Both operations must start in the original click for Safari.
-                const copying = writeClipboard(field);
-                if (data.open_chatgpt) chat = window.open('about:blank', '_blank');
-                if (chat) chat.opener = null;
-                const copied = await copying;
-                if (!copied) throw new Error('Clipboard unavailable');
-            } catch {
-                if (chat && !chat.closed) chat.location.replace(link.href);
-                selectForManualCopy(box);
+            status.textContent = '';
+            const copied = await writeClipboard(field);
+            if (!copied) {
+                status.textContent = 'Copy failed. Select and copy the text manually.';
                 if (data.open_chatgpt) link.hidden = false;
                 setTriggerValue('prepared', data);
                 return;
             }
-
             status.textContent = data.open_chatgpt ? 'Copied. Paste the prompt in ChatGPT.' : 'Copied.';
+            if (data.open_chatgpt) {
+                // Direct destination, never an intermediate blank tab.
+                link.hidden = false;
+                try { window.open(link.href, '_blank', 'noopener,noreferrer'); } catch (_) {}
+            }
             setTriggerValue('prepared', data);
-            if (chat && !chat.closed) chat.location.replace(link.href);
-            else if (data.open_chatgpt) link.hidden = false;
         };
     }
     """,
