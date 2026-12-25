@@ -92,9 +92,15 @@ def analyze(sessions):
             evidence=witnesses(forward+backward)
             patterns.append(dict(kind='reciprocal role exchange',left=a[0]['id'],right=b[0]['id'],evidence=evidence))
             edge(a[0],b[0],'reciprocal role exchange',evidence)
-        if common:
-            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=witnesses(common)))
-            edge(a[0],b[0],'partial analogy',witnesses(common))
+        # An analogy needs evidence in both structural roles, not just
+        # shared attributes on isolated cards.
+        aligned=[k for k in common if x[k]==y[k] and x[k] in ({'main'},{'clarifier'})]
+        main_matches=[k for k in aligned if x[k]=={'main'}]
+        clarifier_matches=[k for k in aligned if x[k]=={'clarifier'}]
+        if main_matches and clarifier_matches:
+            evidence=witnesses(main_matches+clarifier_matches)
+            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=evidence))
+            edge(a[0],b[0],'partial analogy',evidence)
         if swaps:
             patterns.append(dict(kind='role displacement',left=a[0]['id'],right=b[0]['id'],evidence=witnesses(swaps)))
             edge(a[0],b[0],'role displacement',witnesses(swaps))
