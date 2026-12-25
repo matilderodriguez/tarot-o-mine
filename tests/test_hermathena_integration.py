@@ -99,5 +99,18 @@ class StructuralIntegration(unittest.TestCase):
         self.assertNotIn("test-session",json.dumps(result))
         self.assertEqual(result,project_reading(raw,"Spanish","v3")["computed_relational_candidates"])
 
+
+    def test_partial_analogy_requires_both_roles(self):
+        raw=fixture()
+        def card(name, clarifier):
+            return dict(card=name,orientation="Upright",clarifiers=[dict(card=clarifier,orientation="Upright")])
+        raw["questions"][0]["cards"]=[card("3 of Swords","Ace of Cups"),card("6 of Swords","Page of Wands")]
+        result=analyze([load(json.dumps(raw),CORRESPONDENCES)])
+        self.assertTrue(any(e["kind"]=="recurrence" for e in result["edges"]))
+        self.assertFalse(any(p["kind"]=="partial analogy" for p in result["patterns"]))
+        raw["questions"][0]["cards"][1]=card("6 of Swords","2 of Cups")
+        result=analyze([load(json.dumps(raw),CORRESPONDENCES)])
+        self.assertTrue(any(p["kind"]=="partial analogy" for p in result["patterns"]))
+
 if __name__=="__main__":
     unittest.main()
