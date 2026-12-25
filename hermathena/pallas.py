@@ -1,0 +1,38 @@
+from itertools import combinations
+from collections import defaultdict
+
+def analyze(sessions):
+    nodes={n['id']:n for s in sessions for n in s['nodes']}
+    edges=[]; patterns=[]
+    def edge(a,b,kind,evidence):
+        edges.append(dict(source=a['id'],target=b['id'],kind=kind,evidence=evidence))
+    for s in sessions:
+        for g in s['groups']:
+            for n in g[1:]: edge(g[0],n,'clarification',{'position':n['position'],'ordinal':n['ordinal']})
+    for a,b in combinations(nodes.values(),2):
+        shared=[]
+        for k in a['fields'].keys() & b['fields'].keys():
+            x,y=a['fields'][k],b['fields'][k]
+            if x['value']==y['value'] and x['version']==y['version']:
+                shared.append(dict(attribute=k,left=x,right=y))
+        if shared: edge(a,b,'recurrence',shared)
+        if a['card']==b['card']: edge(a,b,'card identity',{'card':a['card']})
+        if shared and a['role']!=b['role'] and a['session']!=b['session']:
+            edge(a,b,'cross-role recurrence',shared)
+    groups=[g for s in sessions for g in s['groups']]
+    for a,b in combinations(groups,2):
+        if not a or not b: continue
+        def signature(g):
+            out=defaultdict(set)
+            for n in g:
+                for k,v in n['fields'].items(): out[(k,str(v['value']),v['version'])].add(n['role'])
+            return out
+        x,y=signature(a),signature(b)
+        common=sorted(x.keys() & y.keys())
+        swaps=[k for k in common if x[k]=={'main'} and y[k]=={'clarifier'} or x[k]=={'clarifier'} and y[k]=={'main'}]
+        if common:
+            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=common))
+        if swaps:
+            patterns.append(dict(kind='role displacement',left=a[0]['id'],right=b[0]['id'],evidence=swaps))
+            edge(a[0],b[0],'role displacement',swaps)
+    return dict(nodes=list(nodes.values()),edges=edges,patterns=patterns)
