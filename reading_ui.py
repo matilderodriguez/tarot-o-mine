@@ -274,6 +274,7 @@ def full_spread(session):
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
                 '.spread-overview img{width:100%;height:auto;display:block;margin:4px auto}'
                 '.spread-overview small{display:block;font-size:10px;overflow-wrap:anywhere}'
+                '.five-card-layout{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}.five-card-layout .panel-face small:last-child{min-height:3em;line-height:1.2}.five-card-layout .panel-grip{min-height:24px}.five-card-layout .panel-face img{aspect-ratio:0.58;object-fit:contain}@media(max-width:600px){.five-card-layout{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.five-card-layout section{padding:2px}.five-card-layout small{font-size:9px}}'
                 '.three-card-layout{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}'
                 '.three-card-layout section{display:flex;flex-direction:column;align-items:stretch}'
                 '.three-card-layout .panel-face:first-of-type{margin-bottom:4px}'
@@ -281,7 +282,7 @@ def full_spread(session):
                 '.three-card-layout section:nth-child(2) .panel-face:last-of-type{margin-top:30px}'
                 '.three-card-layout section:nth-child(3) .panel-face:last-of-type{margin-top:16px}'
                 '.panel-grip{touch-action:none;cursor:grab;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;margin:0;border:0;border-radius:4px;font-size:10px;letter-spacing:1px;background:transparent}.panel-grip span{font-size:16px;opacity:.65}.table-panel.dragging .panel-grip{background:rgba(128,180,128,.35)}.table-panel{background:var(--background-color,#171410);border-radius:7px;box-shadow:0 3px 8px #0005;align-self:start}.table-panel.dragging{box-shadow:0 12px 24px #0008;will-change:transform}.spread-overview{position:relative;isolation:isolate;overflow:visible}.table-card{position:relative;touch-action:auto;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
-                f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>')
+                f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else " five-card-layout" if len(spread["cards"]) == 5 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>')
         SPREAD_TABLE(data={'markup': markup}, key=f'spread_table_{session["id"]}_{spread["id"]}')
 
 TABLE_SCRIPT = """
