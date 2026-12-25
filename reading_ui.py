@@ -95,15 +95,12 @@ COPY_MARKUP = (
 
 CHATGPT_COPY = st.components.v2.component(
     'tarot_prompt_copy',
-    html=COPY_MARKUP.format(style=' copy-primary', label='Copy &amp; Open ChatGPT', value='')
-         + '<a class="chatgpt-fallback-link" href="https://chatgpt.com/" '
-           'target="_blank" rel="noopener noreferrer" hidden>Open ChatGPT</a>',
+    html=COPY_MARKUP.format(style=' copy-primary', label='Copy &amp; Open ChatGPT', value=''),
     js=COPY_HANDLER + """
     export default function({data, parentElement, setTriggerValue}) {
         const box = parentElement.querySelector('.copy-primary');
         const field = box.querySelector('textarea');
         const status = box.querySelector('[role=status]');
-        const link = parentElement.querySelector('.chatgpt-fallback-link');
         box.querySelector('button').firstChild.textContent = data.label || 'Copy & Open ChatGPT';
         if (field.value !== data.prompt) {
             field.value = data.prompt;
@@ -111,7 +108,6 @@ CHATGPT_COPY = st.components.v2.component(
             const fallback = box.querySelector('details');
             fallback.classList.remove('is-visible');
             fallback.open = false;
-            link.hidden = true;
         }
 
         box.querySelector('button').onclick = async () => {
@@ -119,15 +115,13 @@ CHATGPT_COPY = st.components.v2.component(
             const copied = await writeClipboard(field);
             if (!copied) {
                 status.textContent = 'Copy failed. Select and copy the text manually.';
-                if (data.open_chatgpt) link.hidden = false;
                 setTriggerValue('prepared', data);
                 return;
             }
             status.textContent = data.open_chatgpt ? 'Copied. Paste the prompt in ChatGPT.' : 'Copied.';
             if (data.open_chatgpt) {
                 // Direct destination, never an intermediate blank tab.
-                link.hidden = false;
-                try { window.open(link.href, '_blank', 'noopener,noreferrer'); } catch (_) {}
+                try { window.open('https://chatgpt.com/', '_blank', 'noopener,noreferrer'); } catch (_) {}
             }
             setTriggerValue('prepared', data);
         };
