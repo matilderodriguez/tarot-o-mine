@@ -16,7 +16,7 @@ import card_art
 if not hasattr(card_art, 'thoth_artwork_url'):
     importlib.reload(card_art)
 import reading_ui
-if not hasattr(reading_ui, 'thoth_artwork_url'):
+if 'five-card-layout' not in reading_ui.full_spread.__code__.co_consts.__str__():
     importlib.reload(reading_ui)
 from reading_ui import COPY_SCRIPT, card_group, copy_control, terminal_lines
 from user_guide import show_user_guide
