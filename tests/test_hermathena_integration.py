@@ -53,5 +53,16 @@ class StructuralIntegration(unittest.TestCase):
         s=load(json.dumps(fixture()),CORRESPONDENCES)
         self.assertFalse(any(p["kind"]=="reciprocal role exchange" for p in analyze([s])["patterns"]))
 
+    def test_planetary_cross_attribution(self):
+        raw=fixture()
+        raw["questions"][0]["cards"]=[
+            {"card":"The Magician","orientation":"Upright","clarifiers":[]},
+            {"card":"The Lovers","orientation":"Upright","clarifiers":[]}]
+        s=load(json.dumps(raw),CORRESPONDENCES)
+        edges=analyze([s])["edges"]
+        cross=next(e for e in edges if e["kind"]=="planetary cross-attribution")
+        self.assertTrue(any(v["value"]=="Mercury" and v["left_role"]=="major planet" and v["right_role"]=="Traditional sign ruler" for v in cross["evidence"]))
+        self.assertFalse(any(v.get("attribute")=="Planet across attribution roles" for e in edges if e["kind"]=="recurrence" for v in e["evidence"]))
+
 if __name__=="__main__":
     unittest.main()
