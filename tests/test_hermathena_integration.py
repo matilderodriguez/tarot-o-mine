@@ -81,5 +81,23 @@ class StructuralIntegration(unittest.TestCase):
         s=load(json.dumps(raw),CORRESPONDENCES)
         self.assertFalse(any(p["kind"]=="adjacent decan analogy" for p in analyze([s])["patterns"]))
 
+
+    def test_computed_candidates_are_v3_only(self):
+        raw=fixture()
+        def card(name, clarifiers=()):
+            return dict(card=name,orientation="Upright",clarifiers=[dict(card=c,orientation="Upright") for c in clarifiers])
+        raw["questions"][0]["cards"]=[card("3 of Swords",["4 of Swords"]),card("6 of Swords"),card("7 of Swords")]
+        v2=project_reading(raw,"English","v2")
+        v3=project_reading(raw,"English","v3")
+        self.assertNotIn("computed_relational_candidates",v2)
+        self.assertEqual(v2["spreads"],v3["spreads"])
+        result=v3["computed_relational_candidates"]
+        self.assertEqual(result["total"],1)
+        self.assertFalse(result["truncated"])
+        self.assertEqual(result["candidates"][0]["left"][1]["clarifier_number"],1)
+        self.assertEqual(result["candidates"][0]["right"][1]["position"],3)
+        self.assertNotIn("test-session",json.dumps(result))
+        self.assertEqual(result,project_reading(raw,"Spanish","v3")["computed_relational_candidates"])
+
 if __name__=="__main__":
     unittest.main()
