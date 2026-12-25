@@ -24,6 +24,17 @@ class StreamlitPreviewTest(unittest.TestCase):
         self.assertFalse(at.exception)
         return at
 
+    def test_hermathena_default_and_explicit_choice(self):
+        at = self.make_app()
+        at.button(key='quick_full').click().run()
+        button(at, 'Open Hermathena').click().run()
+        self.assertEqual(at.radio(key='hermathena_engine_widget').value, 'v3')
+        at.radio(key='hermathena_engine_widget').set_value('v2').run()
+        button(at, 'Back to reading').click().run()
+        button(at, 'Open Hermathena').click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.radio(key='hermathena_engine_widget').value, 'v2')
+
     def test_quick_presets_use_question_prior_to_draw(self):
         for key, size in (('quick_major', 6), ('quick_full', 6), ('quick_five', 15)):
             with self.subTest(key=key):

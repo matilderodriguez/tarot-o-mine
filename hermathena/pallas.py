@@ -1,6 +1,41 @@
 from itertools import combinations
 from collections import defaultdict
 
+
+def decan_invariants(nodes):
+    """Compare adjacent decan pairs, retaining role and position differences."""
+    pairs=defaultdict(list)
+    for a,b in combinations(nodes,2):
+        if (a['session'],a['question']) != (b['session'],b['question']):
+            continue
+        x,y=a['reference'],b['reference']
+        if not x.get('Decan degrees') or not y.get('Decan degrees'):
+            continue
+        if x.get('Zodiac sign') != y.get('Zodiac sign'):
+            continue
+        if x['Decan degrees'][0] > y['Decan degrees'][0]:
+            a,b=b,a
+            x,y=y,x
+        if x['Decan degrees'][1] != y['Decan degrees'][0]:
+            continue
+        if y.get('Pip number',0)-x.get('Pip number',0)!=1:
+            continue
+        key=(tuple(x['Decan degrees']),tuple(y['Decan degrees']),x.get('Element'))
+        pairs[key].append((a,b))
+    for key, candidates in sorted(pairs.items()):
+        for (a,b),(c,d) in combinations(candidates,2):
+            if a['reference']['Zodiac sign']==c['reference']['Zodiac sign']:
+                continue
+            def witness(x,y):
+                return dict(cards=[x['id'],y['id']],paths=[x['path'],y['path']],
+                            sign=x['reference']['Zodiac sign'],roles=[x['role'],y['role']],
+                            positions=[x['position'],y['position']],
+                            planets=[x['reference'].get('Direct planet'),y['reference'].get('Direct planet')])
+            yield dict(kind='adjacent decan analogy',left=a['id'],right=c['id'],
+                       evidence=[dict(attribute='Decan interval pattern',value=str(key),
+                                      left=witness(a,b),right=witness(c,d),
+                                      limitations='Shared interval and pip increment; roles and signs may differ. No temporal or astronomical inference.')])
+
 def analyze(sessions):
     nodes={n['id']:n for s in sessions for n in s['nodes']}
     edges=[]; patterns=[]
@@ -57,10 +92,19 @@ def analyze(sessions):
             evidence=witnesses(forward+backward)
             patterns.append(dict(kind='reciprocal role exchange',left=a[0]['id'],right=b[0]['id'],evidence=evidence))
             edge(a[0],b[0],'reciprocal role exchange',evidence)
-        if common:
-            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=witnesses(common)))
-            edge(a[0],b[0],'partial analogy',witnesses(common))
+        # An analogy needs evidence in both structural roles, not just
+        # shared attributes on isolated cards.
+        aligned=[k for k in common if x[k]==y[k] and x[k] in ({'main'},{'clarifier'})]
+        main_matches=[k for k in aligned if x[k]=={'main'}]
+        clarifier_matches=[k for k in aligned if x[k]=={'clarifier'}]
+        if main_matches and clarifier_matches:
+            evidence=witnesses(main_matches+clarifier_matches)
+            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=evidence))
+            edge(a[0],b[0],'partial analogy',evidence)
         if swaps:
             patterns.append(dict(kind='role displacement',left=a[0]['id'],right=b[0]['id'],evidence=witnesses(swaps)))
             edge(a[0],b[0],'role displacement',witnesses(swaps))
+    for pattern in decan_invariants(list(nodes.values())):
+        patterns.append(pattern)
+        edge(nodes[pattern['left']],nodes[pattern['right']],pattern['kind'],pattern['evidence'])
     return dict(nodes=list(nodes.values()),edges=edges,patterns=patterns)
