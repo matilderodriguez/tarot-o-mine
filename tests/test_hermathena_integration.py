@@ -37,5 +37,21 @@ class StructuralIntegration(unittest.TestCase):
         s=load(json.dumps(fixture()),CORRESPONDENCES)
         self.assertEqual(analyze([s]),analyze([s]))
 
+    def test_export_identity(self):
+        raw=fixture()
+        ids=[load(json.dumps(p),CORRESPONDENCES)["id"] for p in (raw,project_reading(raw,"English","v3"),project_reading(raw,"Spanish","v2"))]
+        self.assertEqual(len(set(ids)),1)
+    def test_reciprocal_role_exchange(self):
+        raw=fixture()
+        raw["questions"][0]["cards"][1]={"card":"Ace of Swords","orientation":"Upright","clarifiers":[{"card":"Ace of Wands","orientation":"Upright"}]}
+        s=load(json.dumps(raw),CORRESPONDENCES)
+        patterns=analyze([s])["patterns"]
+        exchange=next(p for p in patterns if p["kind"]=="reciprocal role exchange")
+        self.assertTrue(all(e["left"] and e["right"] for e in exchange["evidence"]))
+        self.assertTrue(all(n["orientation"]=="Upright" for n in s["nodes"]))
+    def test_no_reciprocal_exchange_without_two_directions(self):
+        s=load(json.dumps(fixture()),CORRESPONDENCES)
+        self.assertFalse(any(p["kind"]=="reciprocal role exchange" for p in analyze([s])["patterns"]))
+
 if __name__=="__main__":
     unittest.main()
