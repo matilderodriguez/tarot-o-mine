@@ -112,9 +112,7 @@ if screen in ('home', 'setup') or (screen == 'reading' and s['selected_pile'] is
 if screen == 'home':
     st.radio('Choose deck', ['Rider–Waite–Smith', 'Thoth'], key='deck_selector', index=0 if state.artwork_tradition == 'Rider–Waite–Smith' else 1, horizontal=True, on_change=remember_deck)
     if state.artwork_tradition == 'Thoth':
-        from card_art import thoth_artwork_count
-        available = thoth_artwork_count()
-        st.caption(f'Thoth artwork · {available}/78 local cards. Remaining images load from an external collection.')
+        st.caption('Thoth artwork · Local images or external collection.')
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
                   label_visibility='collapsed')
     with st.container(key='quick_choices'):
