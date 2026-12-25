@@ -21,13 +21,13 @@ def thoth_artwork_count():
 
 
 def thoth_artwork_url(card):
-    """External edition; court order provisionally mapped Princess, Prince, Queen, Knight."""
+    """External edition; court order provisionally mapped Princess, Knight, Queen, Prince."""
     base = "https://www.crowleythoth.org/assets/cards/thoth/thoth-"
     if card in MAJORS:
         number = {"Justice": 8, "Strength": 11}.get(card, MAJORS.index(card))
         return f"{base}{number:02d}.jpg"
     rank, suit = card.split(" of ", 1)
-    number = {"Ace": 1, "Page": 11, "King": 12, "Queen": 13, "Knight": 14}.get(rank)
+    number = {"Ace": 1, "Page": 11, "King": 14, "Queen": 13, "Knight": 12}.get(rank)
     if number is None:
         number = int(rank)
     suit = "disks" if suit == "Pentacles" else suit.lower()
