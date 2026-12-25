@@ -85,7 +85,7 @@ def deck_display_name(name, tradition):
         return majors.get(name, name)
     rank, suit = name.split(' of ', 1)
     label = THOTH_PIPS[suit][int(rank)-2] if rank.isdigit() else ''
-    rank = {'Page': 'Princess', 'Knight': 'Prince', 'King': 'Knight'}.get(rank, rank)
+    rank = {'Page': 'Princess', 'Knight': 'Knight', 'King': 'Prince'}.get(rank, rank)
     return f'{rank} of {"Disks" if suit == "Pentacles" else suit}' + (f' — {label}' if label else '')
 
 
