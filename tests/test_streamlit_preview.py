@@ -116,3 +116,20 @@ class StreamlitPreviewTest(unittest.TestCase):
         button(at, 'Back to reading').click().run()
         self.assertFalse(at.exception)
         self.assertEqual(at.session_state['reading'], before)
+
+    def test_structural_panel_preserves_native_reading(self):
+        for tradition in ('Rider–Waite–Smith', 'Thoth'):
+            with self.subTest(tradition=tradition):
+                at = self.make_app()
+                at.radio(key='deck_selector').set_value(tradition).run()
+                at.button(key='quick_five').click().run()
+                before = copy.deepcopy(at.session_state['reading'])
+                button(at, 'Open Hermathena').click().run()
+                at.radio(key='hermathena_engine_widget').set_value('v3').run()
+                at.toggle(key='show_structural_analysis').set_value(True).run()
+                self.assertFalse(at.exception)
+                self.assertTrue(at.dataframe)
+                self.assertEqual(at.session_state['reading'], before)
+                button(at, 'Back to reading').click().run()
+                self.assertFalse(at.exception)
+                self.assertEqual(at.session_state['reading'], before)
