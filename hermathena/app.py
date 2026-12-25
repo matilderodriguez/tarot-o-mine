@@ -17,6 +17,9 @@ sessions={}
 for f in files:
     try:
         s=load(f.getvalue().decode("utf-8-sig"),CORRESPONDENCES)
+        if not s["nodes"]:
+            st.warning(f"{f.name}: No revealed cards.")
+            continue
         sessions[s["id"]]=s
         for w in s["warnings"]: st.warning(w)
     except (ValueError,KeyError,TypeError,AttributeError) as e:
@@ -52,7 +55,7 @@ with tabs[1]:
     attrs=sorted({k for n in nodes for k in n["fields"]})
     attr=st.selectbox("Attribute",["All"]+attrs)
     visible=[e for e in edges if e["kind"] in selected and (attr=="All" or isinstance(e["evidence"],list) and any(isinstance(v,dict) and v.get("attribute")==attr or isinstance(v,(list,tuple)) and v[0]==attr for v in e["evidence"]))]
-    labels={n["id"]:n["card"]+" · "+n["id"][-7:] for n in nodes}
+    labels={n["id"]:deck_display_name(n["card"],n["tradition"])+" · "+n["session"][:6]+" / Q"+str(n["question"])+" / P"+str(n["position"])+" / "+str(n["ordinal"]) for n in nodes}
     def quote(s): return json.dumps(str(s),ensure_ascii=False)
     lines=["graph G {"]
     ids={n["id"]:"n"+str(i) for i,n in enumerate(nodes)}
