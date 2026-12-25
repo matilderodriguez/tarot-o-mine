@@ -19,16 +19,16 @@ def render_structural(payload):
             st.warning(str(exc))
     result=analyze(list(sessions.values()))
     nodes=result["nodes"]
-    labels={n["id"]:f'{n["card"]} · Q{n["question"]}/P{n["position"]}/{n["ordinal"]} · {n["session"][:6]}' for n in nodes}
+    labels={n["id"]:f'{n["display_name"]} · Q{n["question"]}/P{n["position"]}/{n["ordinal"]} · {n["session"][:6]}' for n in nodes}
     st.caption("Computed symbolic relations, not interpretive conclusions.")
     for session in sessions.values():
         for warning in session["warnings"]: st.caption(warning)
     kinds=sorted({e["kind"] for e in result["edges"]})
     selected=st.multiselect("Relations",kinds,default=[k for k in kinds if k in ("clarification","reciprocal role exchange")],key="structural_kinds")
-    fields=sorted({k for n in nodes for k in n["fields"]})
+    fields=sorted({k for n in nodes for k in n["fields"]} | {v["attribute"] for e in result["edges"] if isinstance(e["evidence"],list) for v in e["evidence"] if isinstance(v,dict) and "attribute" in v})
     field=st.selectbox("Attribute",["All"]+fields,key="structural_field")
     edges=[e for e in result["edges"] if e["kind"] in selected and (field=="All" or isinstance(e["evidence"],list) and any((isinstance(v,dict) and v.get("attribute")==field) or (isinstance(v,(tuple,list)) and v[0]==field) for v in e["evidence"]))]
-    values=sorted({str(n["fields"][field]["value"]) for n in nodes if field in n["fields"]})
+    values=sorted({str(n["fields"][field]["value"]) for n in nodes if field in n["fields"]} | {str(v["value"]) for e in result["edges"] if isinstance(e["evidence"],list) for v in e["evidence"] if isinstance(v,dict) and v.get("attribute")==field and "value" in v})
     if field!="All":
         value=st.selectbox("Attribute value",["All"]+values,key="structural_value")
         if value!="All":
