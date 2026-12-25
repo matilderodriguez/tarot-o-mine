@@ -62,6 +62,15 @@ def render_structural(payload):
         attributes=sorted({a for c in columns.values() for a in c})
         st.dataframe([{"Attribute":a,**{label:c[a] for label,c in columns.items()}} for a in attributes],hide_index=True)
         st.caption("Counts of documented attributes per spread; zero means no recorded occurrence.")
+    with st.expander("Microsystem relationship matrix"):
+        from collections import defaultdict
+        mains=[n for n in nodes if n["role"]=="main"]
+        pairs=defaultdict(set)
+        for pattern in result["patterns"]:
+            pairs[frozenset((pattern["left"],pattern["right"]))].add(pattern["kind"])
+        if mains:
+            st.dataframe([{"Microsystem":labels[a["id"]],**{labels[b["id"]]:("—" if a["id"]==b["id"] else "; ".join(sorted(pairs[frozenset((a["id"],b["id"]))])) or "No detected pattern") for b in mains}} for a in mains],hide_index=True)
+        st.caption("Computed group patterns only; absence of a detected pattern does not imply symbolic incompatibility.")
     with st.expander("Structural patterns"):
         st.json(result["patterns"])
     st.download_button("Export pattern registry",json.dumps(result,ensure_ascii=False,indent=2),"hermathena-patterns.json","application/json")
