@@ -64,5 +64,22 @@ class StructuralIntegration(unittest.TestCase):
         self.assertTrue(any(v["value"]=="Mercury" and v["left_role"]=="major planet" and v["right_role"]=="Traditional sign ruler" for v in cross["evidence"]))
         self.assertFalse(any(v.get("attribute")=="Planet across attribution roles" for e in edges if e["kind"]=="recurrence" for v in e["evidence"]))
 
+
+    def test_adjacent_decan_invariance(self):
+        raw=fixture()
+        def card(name, clarifiers=()):
+            return dict(card=name,orientation="Upright",clarifiers=[dict(card=c,orientation="Upright") for c in clarifiers])
+        raw["questions"][0]["cards"]=[card("3 of Swords",["4 of Swords"]),card("6 of Swords"),card("7 of Swords")]
+        s=load(json.dumps(raw),CORRESPONDENCES)
+        patterns=[p for p in analyze([s])["patterns"] if p["kind"]=="adjacent decan analogy"]
+        self.assertEqual(len(patterns),1)
+        evidence=patterns[0]["evidence"][0]
+        self.assertEqual(evidence["left"]["roles"],["main","clarifier"])
+        self.assertEqual(evidence["right"]["roles"],["main","main"])
+        self.assertEqual(len(set(evidence["left"]["cards"]+evidence["right"]["cards"])),4)
+        raw["questions"][0]["cards"][2]=card("8 of Swords")
+        s=load(json.dumps(raw),CORRESPONDENCES)
+        self.assertFalse(any(p["kind"]=="adjacent decan analogy" for p in analyze([s])["patterns"]))
+
 if __name__=="__main__":
     unittest.main()
