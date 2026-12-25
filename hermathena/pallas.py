@@ -16,6 +16,16 @@ def analyze(sessions):
             if x['value']==y['value'] and x['version']==y['version']:
                 shared.append(dict(attribute=k,left=x,right=y))
         if shared: edge(a,b,'recurrence',shared)
+        planetary=[]
+        roles=('major planet','decan planet','Traditional sign ruler')
+        for ka in roles:
+            for kb in roles:
+                if ka==kb: continue
+                va,vb=a['fields'].get(ka),b['fields'].get(kb)
+                if va and vb and va['value']==vb['value'] and va['version']==vb['version']:
+                    planetary.append(dict(attribute='Planet across attribution roles',value=va['value'],left_role=ka,right_role=kb,left=va,right=vb))
+        if planetary:
+            edge(a,b,'planetary cross-attribution',planetary)
         ea,eb=a['fields'].get('Element'),b['fields'].get('Element')
         if ea and eb and ea['version']==eb['version']:
             pair=frozenset((ea['value'],eb['value']))
