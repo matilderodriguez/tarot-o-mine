@@ -6,12 +6,19 @@ from pathlib import Path
 
 import streamlit as st
 
-from ai_ui import render_ai
-from ai_reading import as_prompt, project_reading
 from engine import (DECKS, add_other_piles, add_question, clarify, draw_main,
                     export_session, new_session, pending, quick_reading, select_pile)
 # Streamlit reruns the entrypoint but may retain imported modules after deployment.
 import importlib
+import ai_reading
+import ai_ui
+# Refresh both protocol modules together when deployed source changes.
+_protocol_revision = 'hermathena-v3-relational-20261225'
+if getattr(ai_ui, '_loaded_protocol_revision', None) != _protocol_revision:
+    importlib.reload(ai_reading)
+    importlib.reload(ai_ui)
+    ai_ui._loaded_protocol_revision = _protocol_revision
+from ai_ui import render_ai
 import card_art
 if not hasattr(card_art, 'thoth_artwork_url'):
     importlib.reload(card_art)
@@ -34,6 +41,10 @@ with st.container(key='clipboard_script'):
     st.html(COPY_SCRIPT, unsafe_allow_javascript=True)
 
 state = st.session_state
+if state.get('hermathena_protocol_revision') != _protocol_revision:
+    state.pop('hermathena_engine_widget', None)
+    state.hermathena_engine = 'v3'
+    state.hermathena_protocol_revision = _protocol_revision
 state.setdefault('reading', None)
 state.setdefault('history', [])
 state.setdefault('screen', 'home')
