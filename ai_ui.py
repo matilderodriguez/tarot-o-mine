@@ -105,7 +105,7 @@ def render_ai(session, on_back, on_reset):
                         horizontal=True, key='tarot_ai_language',
                         label_visibility='collapsed')
     st.session_state.interpretation_language = language
-    engine = st.radio('Intelligence engine', ['v2', 'v3'], format_func=lambda v: 'Visual Atlas v2' if v == 'v2' else 'Structural Intelligence v3', horizontal=True, key='hermathena_engine_widget', index=0 if st.session_state.get('hermathena_engine', 'v2') == 'v2' else 1)
+    engine = st.radio('Intelligence engine', ['v2', 'v3'], format_func=lambda v: 'Visual Atlas v2' if v == 'v2' else 'Structural Intelligence v3', horizontal=True, key='hermathena_engine_widget', index=0 if st.session_state.get('hermathena_engine', 'v3') == 'v2' else 1)
     st.session_state.hermathena_engine = engine
     payload = project_reading(session, language, engine)
     prompt = as_prompt(payload)
