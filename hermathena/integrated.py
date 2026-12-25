@@ -71,6 +71,16 @@ def render_structural(payload):
         if mains:
             st.dataframe([{"Microsystem":labels[a["id"]],**{labels[b["id"]]:("—" if a["id"]==b["id"] else "; ".join(sorted(pairs[frozenset((a["id"],b["id"]))])) or "No detected pattern") for b in mains}} for a in mains],hide_index=True)
         st.caption("Computed group patterns only; absence of a detected pattern does not imply symbolic incompatibility.")
+    with st.expander("Microsystem relation matrix"):
+        from collections import defaultdict
+        pairs=defaultdict(set)
+        for p in result["patterns"]:
+            pairs[frozenset((p["left"],p["right"]))].add(p["kind"])
+        mains=[n for n in nodes if n["role"]=="main"]
+        if len(mains)>40:
+            st.caption("Select up to 40 microsystems for the matrix.")
+        chosen=st.multiselect("Microsystems",[n["id"] for n in mains],default=[n["id"] for n in mains[:15]],format_func=lambda k:labels[k],max_selections=40,key="structural_matrix_groups")
+        st.dataframe([{"Microsystem":labels[a],**{labels[b]:("—" if a==b else "; ".join(sorted(pairs[frozenset((a,b))])) or "No detected pattern") for b in chosen}} for a in chosen],hide_index=True)
     with st.expander("Structural patterns"):
         st.json(result["patterns"])
     st.download_button("Export pattern registry",json.dumps(result,ensure_ascii=False,indent=2),"hermathena-patterns.json","application/json")
