@@ -4,6 +4,24 @@ from golden_dawn import CORRESPONDENCES
 from hermathena.mercury import load
 from hermathena.pallas import analyze
 
+def build_relation_graph(nodes, labels, edges):
+    ids={n["id"]:f"n{i}" for i,n in enumerate(nodes)}
+    lines=["graph G {"]
+    for key,label in labels.items(): lines.append(ids[key]+" [label="+json.dumps(label)+"];")
+    for i,e in enumerate(edges[:120]):
+        if e["kind"]=="adjacent decan analogy":
+            # A four-card relation is not a direct link between two cards.
+            hub=f"relation{i}"
+            lines.append(hub+' [shape=diamond,label="Decan analogy"];')
+            for evidence in e["evidence"]:
+                for side in ("left","right"):
+                    for witness in evidence[side]["cards"]:
+                        lines.append(hub+" -- "+ids[witness]+" [style=dashed];")
+        else:
+            lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
+    lines.append("}")
+    return "\n".join(lines)
+
 def render_structural(payload):
     try:
         current=load(json.dumps(payload),CORRESPONDENCES)
@@ -39,22 +57,7 @@ def render_structural(payload):
     st.caption(f"{len(edges)} matching connections. The registry retains all computed relations.")
     if len(edges)>120:
         st.caption("Graph limited to the first 120 matching connections. Narrow the filters to inspect other connections.")
-    ids={n["id"]:f"n{i}" for i,n in enumerate(nodes)}
-    lines=["graph G {"]
-    for key,label in labels.items(): lines.append(ids[key]+" [label="+json.dumps(label)+"];")
-    for i,e in enumerate(edges[:120]):
-        if e["kind"]=="adjacent decan analogy":
-            # A four-card relation is not a direct link between two cards.
-            hub=f"relation{i}"
-            lines.append(hub+' [shape=diamond,label="Decan analogy"];')
-            for evidence in e["evidence"]:
-                for side in ("left","right"):
-                    for witness in evidence[side]["cards"]:
-                        lines.append(hub+" -- "+ids[witness]+" [style=dashed];")
-        else:
-            lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
-    lines.append("}")
-    st.graphviz_chart("\n".join(lines))
+    st.graphviz_chart(build_relation_graph(nodes, labels, edges))
     if edges:
         index=st.selectbox("Inspect connection",range(len(edges)),format_func=lambda i:labels[edges[i]["source"]]+" / "+labels[edges[i]["target"]]+" · "+edges[i]["kind"])
         connection=edges[index]
