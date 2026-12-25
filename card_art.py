@@ -12,3 +12,9 @@ def artwork_url(card_name):
     filename = CARD_FILES[card_name].replace(' ', '_')
     digest = md5(filename.encode('utf-8')).hexdigest()
     return f'https://upload.wikimedia.org/wikipedia/commons/{digest[0]}/{digest[:2]}/{quote(filename)}'
+
+
+def thoth_artwork_count():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent / 'static' / 'thoth'
+    return sum((root / (Path(name).stem + '.webp')).is_file() for name in CARD_FILES.values())
