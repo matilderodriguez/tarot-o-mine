@@ -112,7 +112,9 @@ if screen in ('home', 'setup') or (screen == 'reading' and s['selected_pile'] is
 if screen == 'home':
     st.radio('Choose deck', ['Rider–Waite–Smith', 'Thoth'], key='deck_selector', index=0 if state.artwork_tradition == 'Rider–Waite–Smith' else 1, horizontal=True, on_change=remember_deck)
     if state.artwork_tradition == 'Thoth':
-        st.caption('Thoth symbolic mode · original artwork not bundled; card labels are shown instead.')
+        from card_art import thoth_artwork_count
+        available = thoth_artwork_count()
+        st.caption(f'Thoth artwork · {available}/78 local cards. Remaining images load from an external collection.')
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
                   label_visibility='collapsed')
     with st.container(key='quick_choices'):
@@ -235,8 +237,11 @@ else:
         with st.expander('Session export'):
             st.download_button('Download session JSON', json.dumps(export_session(s), ensure_ascii=False, indent=2),
                                file_name=f'tarot_{s["id"][:8]}.json', mime='application/json')
-            st.caption('Card artwork by Pamela Colman Smith, Rider–Waite–Smith (1909–1910). '
-                       '[Historical scans on Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)).')
+            if s.get('artwork_tradition') == 'Thoth':
+                st.caption('Thoth Tarot · Aleister Crowley and Frieda Harris. External images: https://www.crowleythoth.org/')
+            else:
+                st.caption('Card artwork by Pamela Colman Smith, Rider–Waite–Smith (1909–1910). '
+                           '[Historical scans on Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)).')
 
 if state.history and screen != 'hermathena':
     with st.expander('History for this visit'):

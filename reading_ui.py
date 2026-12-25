@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import streamlit as st
 
-from card_art import CARD_FILES
+from card_art import CARD_FILES, thoth_artwork_url
 from golden_dawn import CORRESPONDENCES
 from ai_reading import deck_display_name
 
@@ -195,10 +195,12 @@ def image(card, eager=False, tradition='Rider–Waite–Smith'):
     filename = Path(CARD_FILES[card['card']]).stem + '.webp'
     if tradition == 'Thoth':
         asset = Path(__file__).resolve().parent / 'static' / 'thoth' / filename
-        if not asset.is_file():
-            return f'<div style="padding:16px 4px;min-height:90px;border:1px solid currentColor;text-align:center">{title}<br><small>Thoth · artwork unavailable</small></div>'
-        source = 'data:image/webp;base64,' + b64encode(asset.read_bytes()).decode('ascii')
-        fallback = f'download="{escape(filename)}"'
+        if asset.is_file():
+            source = 'data:image/webp;base64,' + b64encode(asset.read_bytes()).decode('ascii')
+            fallback = f'download="{escape(filename)}"'
+        else:
+            source = thoth_artwork_url(card['card'])
+            fallback = 'target="_blank" rel="noopener noreferrer"'
     else:
         source = ('https://raw.githubusercontent.com/matilderodriguez/tarot-o-mine/'
                   '374b0a1d047b2585a7259e98340ae7fcfc174310/static/cards/' + quote(filename, safe=''))

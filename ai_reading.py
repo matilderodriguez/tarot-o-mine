@@ -85,8 +85,11 @@ def deck_display_name(name, tradition):
         return majors.get(name, name)
     rank, suit = name.split(' of ', 1)
     label = THOTH_PIPS[suit][int(rank)-2] if rank.isdigit() else ''
-    rank = {'Page': 'Princess', 'Knight': 'Prince', 'King': 'Knight'}.get(rank, rank)
+    rank = {'Page': 'Princess', 'Knight': 'Knight', 'King': 'Prince'}.get(rank, rank)
     return f'{rank} of {"Disks" if suit == "Pentacles" else suit}' + (f' — {label}' if label else '')
+
+
+from thoth_reference import thoth_reference
 
 
 def project_reading(session, language, engine='v2'):
@@ -97,7 +100,9 @@ def project_reading(session, language, engine='v2'):
         display = deck_display_name(name, tradition)
         return dict(card=name, display_name=display, orientation=c['orientation'],
                     **({'question': c['question']} if c.get('question') else {}),
-                    golden_dawn=deepcopy(CORRESPONDENCES[c['card']]))
+                    golden_dawn=deepcopy(CORRESPONDENCES[c['card']]),
+                    **({'thoth_reference': revision} if tradition == 'Thoth' and
+                       (revision := thoth_reference(name)) else {}))
 
     spreads = []
     for q in session['questions']:
