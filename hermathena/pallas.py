@@ -24,7 +24,7 @@ def analyze(sessions):
             elif pair in (frozenset(('Fire','Water')),frozenset(('Air','Earth'))):
                 edge(a,b,'elemental opposition',[dict(attribute='Element',left=ea,right=eb,rule='Fire–Water or Air–Earth; configured symbolic pairing, not semantic contradiction')])
         if a['card']==b['card']: edge(a,b,'card identity',{'card':a['card']})
-        if shared and a['role']!=b['role'] and a['session']!=b['session']:
+        if shared and a['role']!=b['role'] and (a['session'],a['question'],a['position'])!=(b['session'],b['question'],b['position']):
             edge(a,b,'cross-role recurrence',shared)
     groups=[g for s in sessions for g in s['groups']]
     for a,b in combinations(groups,2):
@@ -37,10 +37,20 @@ def analyze(sessions):
         x,y=signature(a),signature(b)
         common=sorted(x.keys() & y.keys())
         swaps=[k for k in common if x[k]=={'main'} and y[k]=={'clarifier'} or x[k]=={'clarifier'} and y[k]=={'main'}]
+        def witnesses(keys):
+            return [dict(attribute=k[0],value=k[1],version=k[2],
+                         left=[dict(id=n['id'],role=n['role'],path=n['path']) for n in a if k[0] in n['fields'] and str(n['fields'][k[0]]['value'])==k[1] and n['fields'][k[0]]['version']==k[2]],
+                         right=[dict(id=n['id'],role=n['role'],path=n['path']) for n in b if k[0] in n['fields'] and str(n['fields'][k[0]]['value'])==k[1] and n['fields'][k[0]]['version']==k[2]]) for k in keys]
+        forward=[k for k in swaps if x[k]=={'main'}]
+        backward=[k for k in swaps if y[k]=={'main'}]
+        if forward and backward:
+            evidence=witnesses(forward+backward)
+            patterns.append(dict(kind='reciprocal role exchange',left=a[0]['id'],right=b[0]['id'],evidence=evidence))
+            edge(a[0],b[0],'reciprocal role exchange',evidence)
         if common:
-            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=common))
-            edge(a[0],b[0],'partial analogy',common)
+            patterns.append(dict(kind='partial analogy',left=a[0]['id'],right=b[0]['id'],evidence=witnesses(common)))
+            edge(a[0],b[0],'partial analogy',witnesses(common))
         if swaps:
-            patterns.append(dict(kind='role displacement',left=a[0]['id'],right=b[0]['id'],evidence=swaps))
-            edge(a[0],b[0],'role displacement',swaps)
+            patterns.append(dict(kind='role displacement',left=a[0]['id'],right=b[0]['id'],evidence=witnesses(swaps)))
+            edge(a[0],b[0],'role displacement',witnesses(swaps))
     return dict(nodes=list(nodes.values()),edges=edges,patterns=patterns)
