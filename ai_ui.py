@@ -123,6 +123,11 @@ def render_ai(session, on_back, on_reset):
         from reading_ui import full_spread
 
         full_spread(session)
+    if engine == 'v3':
+        with st.expander('Structural analysis'):
+            if st.toggle('Show structural analysis', key='show_structural_analysis'):
+                from hermathena.integrated import render_structural
+                render_structural(payload)
     with st.expander('Symbolic foundations · Book T'):
         render_foundations(payload)
     with st.expander('Compare with additional context'):
