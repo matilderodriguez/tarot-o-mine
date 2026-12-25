@@ -117,9 +117,30 @@ def project_reading(session, language, engine='v2'):
                             related_to=q['parent'], cards=cards))
     if engine not in ('v2', 'v3'):
         raise ValueError('Unknown interpretation engine')
-    return dict(visual_protocol='Hermathena Structural Intelligence v3' if engine == 'v3' else 'Hermathena Visual Atlas v2', language=language, artwork_tradition=session.get('artwork_tradition', 'Rider–Waite–Smith'), symbolic_data_version=SYMBOLIC_VERSION,
+    payload = dict(visual_protocol='Hermathena Structural Intelligence v3' if engine == 'v3' else 'Hermathena Visual Atlas v2', language=language, artwork_tradition=session.get('artwork_tradition', 'Rider–Waite–Smith'), symbolic_data_version=SYMBOLIC_VERSION,
                 symbolic_sources=deepcopy(SOURCES), spreads=spreads,
                 pattern_hints=pattern_hints(spreads))
+    if engine == 'v3':
+        # Use the same deterministic rule as the structural panel, without
+        # exporting internal session identifiers or duplicating source metadata.
+        from hermathena.mercury import load
+        from hermathena.pallas import decan_invariants
+        nodes = load(json.dumps(payload), CORRESPONDENCES)['nodes']
+        by_id = {n['id']: n for n in nodes}
+        candidates = []
+        for pattern in decan_invariants(nodes):
+            e = pattern['evidence'][0]
+            def compact(side):
+                return [dict(question=by_id[k]['question'], position=by_id[k]['position'],
+                             clarifier_number=by_id[k]['ordinal'], card=by_id[k]['card'])
+                        for k in e[side]['cards']]
+            candidates.append(dict(kind=pattern['kind'], left=compact('left'),
+                                   right=compact('right'), invariant=e['value'],
+                                   limitations=e['limitations']))
+        payload['computed_relational_candidates'] = dict(
+            rule='adjacent decan analogy', total=len(candidates), candidates=candidates[:12],
+            truncated=len(candidates)>12)
+    return payload
 
 
 def pattern_hints(spreads):
@@ -154,7 +175,7 @@ METHOD — Mercury separates observed imagery, documented correspondences and in
 
 READING — Begin with the exact question and a brief provisional symbolic orientation (an open theme if blank). Derive the interpretation from relationships rather than isolated card meanings. For each micro-system, explain the specific symbolic tension and how its clarifiers reinforce, weaken, contradict or qualify it. Integrate across positions. Explain how detected relationships modify the provisional interpretation; mark patterns without contextual relevance as structural observations only. Distinguish desire, intention, action, experience, manifestation and satisfaction where relevant. Offer materially distinct plausible hypotheses with supporting and conflicting evidence when warranted. No invented probabilities, forced optimism, moral lessons, generic advice, retrospective fit, unsupplied positional roles, chronology or causality. No claims to know private thoughts or factual outcomes. If no meaningful pattern is supported, interpret the actual micro-systems without manufacturing one. Different methods may converge on the same conclusion.
 
-EVIDENCE — Use Smith imagery for RWS; distinguish Crowley-Harris imagery, alchemy, printed titles and Heh/Tzaddi revisions from historical Book T for Thoth. Use supplied English Golden Dawn titles with Spanish translations when Spanish is requested. Distinguish direct planetary attribution from sign rulership; never infer astronomical aspects. Traditional dignity does not imply a favorable outcome. Do not invent artwork details, geometry or correspondences. Use selected deck display names in the atlas and canonical identifiers in evidence.
+EVIDENCE — Computed relational candidates are optional evidence, not interpretive conclusions or an exhaustive pattern list. Verify their relevance against the question and the supplied cards. Use Smith imagery for RWS; distinguish Crowley-Harris imagery, alchemy, printed titles and Heh/Tzaddi revisions from historical Book T for Thoth. Use supplied English Golden Dawn titles with Spanish translations when Spanish is requested. Distinguish direct planetary attribution from sign rulership; never infer astronomical aspects. Traditional dignity does not imply a favorable outcome. Do not invent artwork details, geometry or correspondences. Use selected deck display names in the atlas and canonical identifiers in evidence.
 
 VISUAL COMPOSITION — Render actual diagrams and interactive controls when supported, otherwise compact readable text diagrams; never output raw UI code in place of a supported render. Prefer two or three coherent visual plates for three positions: an atlas showing every revealed card once with clarifiers directly below their main card; a relational plate with coordinated small diagrams selected for supported patterns; an optional evidence or competing-hypothesis panel. Choose from layered graphs, twin structures, matrices, elemental geometry and evidence inspectors according to what the cards support, not a fixed checklist. Each render must answer a distinct question. Use shared legends, concise labels, readable mobile typography and restrained amber/charcoal styling when supported. Avoid repeated full-width graphs, decorative or unsupported diagrams and prose that restates them. Preserve all witness cards and their roles. Keep the compact reusable pattern record (card IDs, relation type, evidence, limitations) before the final synthesis or in an optional expandable view. Do not claim persistent memory.
 
