@@ -5,6 +5,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import streamlit as st
 from golden_dawn import CORRESPONDENCES
 from mercury import load
+from card_art import artwork_url, thoth_artwork_url, CARD_FILES
+from ai_reading import deck_display_name
 from pallas import analyze
 
 st.set_page_config(page_title="HERMATHENA",layout="wide")
@@ -39,7 +41,10 @@ with tabs[0]:
                     with col:
                         for n in g:
                             st.caption("Main" if n["role"]=="main" else "Clarifier "+str(n["ordinal"]))
-                            st.write(n["card"])
+                            local = Path(__file__).resolve().parents[1] / "static" / ("thoth" if n["tradition"] == "Thoth" else "cards") / (Path(CARD_FILES[n["card"]]).stem + ".webp" if n["tradition"] == "Thoth" else CARD_FILES[n["card"]])
+                            url = thoth_artwork_url(n["card"]) if n["tradition"] == "Thoth" else artwork_url(n["card"])
+                            st.image(str(local) if local.is_file() else url, width="stretch")
+                            st.write(deck_display_name(n["card"], n["tradition"]))
                             st.caption(" · ".join(str(v["value"]) for v in n["fields"].values()))
 with tabs[1]:
     kinds=sorted({e["kind"] for e in edges})
