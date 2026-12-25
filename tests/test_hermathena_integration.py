@@ -122,7 +122,7 @@ class StructuralIntegration(unittest.TestCase):
         graph=build_relation_graph(nodes,labels,edges)
         for i in range(4):
             self.assertIn(f"relation0 -- n{i} [style=dashed]",graph)
-        self.assertNotIn("n0 -- n2",graph)
+        self.assertFalse(any(line.strip().startswith(("n0 -- n2 ", "n2 -- n0 ")) for line in graph.splitlines()))
 
 if __name__=="__main__":
     unittest.main()
