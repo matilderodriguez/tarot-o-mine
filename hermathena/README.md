@@ -1,4 +1,10 @@
 # HERMATHENA Structural Intelligence
-Independent Streamlit application within Tarot o’ Mine. Upright-only analysis of exported sessions. Shares the historical Book T reference without modifying TOM's draw engine.
+Independent Streamlit application in Tarot o’ Mine. Upright-only analysis of exported sessions. Shared historical Book T reference.
 
-Deployment entry point: `hermathena/app.py` (pending implementation upload).
+## Deployment
+Repository: matilderodriguez/tarot-o-mine
+Branch: main
+Entry point: hermathena/app.py
+Dependencies: hermathena/requirements.txt
+
+Upload TOM JSON or projected prompt TXT. The atlas preserves main and clarifier roles. Relations are structural, not predictions or astronomical aspects. Thoth overlay is partial. Runtime validation is pending.
