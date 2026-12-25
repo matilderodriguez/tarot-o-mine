@@ -23,8 +23,8 @@ CASES = {
 def fixture(deck, question, pairs):
     cards = []
     for main, clarifier in pairs:
-        cards.append(dict(card=main, orientation="upright", clarifiers=[
-            dict(card=clarifier, orientation="upright")]))
+        cards.append(dict(card=main, orientation="Upright", clarifiers=[
+            dict(card=clarifier, orientation="Upright")]))
     return dict(artwork_tradition=deck, questions=[
         dict(id=1, question=question, parent=None, cards=cards)])
 
