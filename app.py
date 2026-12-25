@@ -177,13 +177,15 @@ else:
                 copy_control('Copy cards', '\n\n'.join(outputs))
                 if inline_position:
                     st.html(f'<span class="toolbar-position">01 / {first_revealed["count"]:02}</span>')
-                st.button('Hermathena', on_click=go, args=('hermathena',))
+            st.button('Open Hermathena', on_click=go, args=('hermathena',), key='open_hermathena_primary', type='primary', width='stretch')
     if revealed:
         engine = st.radio('Intelligence engine', ['v2', 'v3'], format_func=lambda v: 'Visual Atlas v2' if v == 'v2' else 'Structural Intelligence v3', horizontal=True, key='reading_engine_widget', index=0 if state.get('hermathena_engine', 'v2') == 'v2' else 1)
         state.hermathena_engine = engine
         st.caption(('VISUAL ATLAS v2' if engine == 'v2' else 'STRUCTURAL INTELLIGENCE v3') + ' · ' + s.get('artwork_tradition', 'Rider–Waite–Smith'))
         language = state.get('interpretation_language', 'English')
-        copy_control('Copy selected engine prompt', as_prompt(project_reading(s, language, engine)))
+        with st.container(key='reading_prompt_copy'):
+            copy_control('Copy analysis prompt', as_prompt(project_reading(s, language, engine)))
+        st.html('''<style>.st-key-reading_tools button,.st-key-reading_prompt_copy button{font-size:14px!important;font-family:inherit!important;letter-spacing:0!important;min-height:36px!important;padding:6px 12px!important;clip-path:none!important;width:auto!important;line-height:1.3!important}.st-key-open_hermathena_primary button{min-height:44px!important;font-size:18px!important;letter-spacing:1px!important}</style>''')
         if st.toggle('View Full Spread', key='show_full_spread'):
             from reading_ui import full_spread
 
