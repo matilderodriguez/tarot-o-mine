@@ -114,7 +114,7 @@ if screen == 'home':
     if state.artwork_tradition == 'Thoth':
         from card_art import thoth_artwork_count
         available = thoth_artwork_count()
-        st.caption(f'Thoth artwork · {available}/78 cards available.' + (' Missing artwork is shown as card labels.' if available < 78 else ''))
+        st.caption(f'Thoth artwork · {available}/78 local cards. Remaining images load from an external collection.')
     st.text_input('Question (optional)', placeholder='Question (optional)', key='question',
                   label_visibility='collapsed')
     with st.container(key='quick_choices'):
@@ -238,7 +238,7 @@ else:
             st.download_button('Download session JSON', json.dumps(export_session(s), ensure_ascii=False, indent=2),
                                file_name=f'tarot_{s["id"][:8]}.json', mime='application/json')
             if s.get('artwork_tradition') == 'Thoth':
-                st.caption('Thoth Tarot · Aleister Crowley and Frieda Harris. Artwork shown only where local assets are available.')
+                st.caption('Thoth Tarot · Aleister Crowley and Frieda Harris. External images: https://www.crowleythoth.org/')
             else:
                 st.caption('Card artwork by Pamela Colman Smith, Rider–Waite–Smith (1909–1910). '
                            '[Historical scans on Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Rider-Waite-Smith_tarot_deck_(TaionWC)).')
