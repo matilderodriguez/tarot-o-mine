@@ -14,6 +14,9 @@ def render_structural(payload):
     for file in st.file_uploader("Compare previous readings (optional)",type=["json","txt"],accept_multiple_files=True,key="structural_compare"):
         try:
             other=load(file.getvalue().decode("utf-8-sig"),CORRESPONDENCES)
+            if other["id"] in sessions:
+                st.caption("Equivalent revealed content already included; duplicate comparison skipped.")
+                continue
             sessions[other["id"]]=other
         except (ValueError,KeyError,TypeError) as exc:
             st.warning(str(exc))
@@ -24,7 +27,7 @@ def render_structural(payload):
     for session in sessions.values():
         for warning in session["warnings"]: st.caption(warning)
     kinds=sorted({e["kind"] for e in result["edges"]})
-    selected=st.multiselect("Relations",kinds,default=[k for k in kinds if k in ("clarification","reciprocal role exchange")],key="structural_kinds")
+    selected=st.multiselect("Relations",kinds,default=[k for k in kinds if k in ("clarification","reciprocal role exchange","adjacent decan analogy")],key="structural_kinds")
     fields=sorted({k for n in nodes for k in n["fields"]} | {v["attribute"] for e in result["edges"] if isinstance(e["evidence"],list) for v in e["evidence"] if isinstance(v,dict) and "attribute" in v})
     field=st.selectbox("Attribute",["All"]+fields,key="structural_field")
     edges=[e for e in result["edges"] if e["kind"] in selected and (field=="All" or isinstance(e["evidence"],list) and any((isinstance(v,dict) and v.get("attribute")==field) or (isinstance(v,(tuple,list)) and v[0]==field) for v in e["evidence"]))]
@@ -39,7 +42,17 @@ def render_structural(payload):
     ids={n["id"]:f"n{i}" for i,n in enumerate(nodes)}
     lines=["graph G {"]
     for key,label in labels.items(): lines.append(ids[key]+" [label="+json.dumps(label)+"];")
-    for e in edges[:120]: lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
+    for i,e in enumerate(edges[:120]):
+        if e["kind"]=="adjacent decan analogy":
+            # A four-card relation is not a direct link between two cards.
+            hub=f"relation{i}"
+            lines.append(hub+' [shape=diamond,label="Decan analogy"];')
+            for evidence in e["evidence"]:
+                for side in ("left","right"):
+                    for witness in evidence[side]["cards"]:
+                        lines.append(hub+" -- "+ids[witness]+" [style=dashed];")
+        else:
+            lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
     lines.append("}")
     st.graphviz_chart("\n".join(lines))
     if edges:
