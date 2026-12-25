@@ -1,13 +1,23 @@
 import json, hashlib
+from golden_dawn import SYMBOLIC_VERSION
+from thoth_reference import thoth_reference
+from ai_reading import deck_display_name
 
 def load(text, reference):
     if 'Revealed spread data (JSON):' in text:
         text=text.split('Revealed spread data (JSON):',1)[1]
-    raw=json.loads(text); sid=hashlib.sha256(json.dumps(raw,sort_keys=True).encode()).hexdigest()[:16]
+    raw=json.loads(text)
     projected='spreads' in raw
     key='spreads' if projected else 'questions'
     tradition=raw.get('artwork_tradition','Rider–Waite–Smith')
     if tradition not in ('Rider–Waite–Smith','Thoth'): raise ValueError('Unknown tradition')
+    def identity(card):
+        return [card['card'],card['orientation'],card.get('question') or '']
+    canonical=[]
+    for q in raw[key]:
+        if not q['cards']: continue
+        canonical.append([q['number' if projected else 'id'],q.get('question',''),q.get('related_to' if projected else 'parent'),[[c['position'] if projected else i+1,identity(c),[identity(cl) for cl in c['clarifiers']]] for i,c in enumerate(q['cards'])]])
+    sid=hashlib.sha256(json.dumps([tradition,canonical],sort_keys=True).encode()).hexdigest()[:24]
     nodes=[]; groups=[]; seen=set(); warnings=[]
     for qi,q in enumerate(raw[key]):
         qid=q['number' if projected else 'id']
@@ -28,13 +38,11 @@ def load(text, reference):
                 for field in ('Direct planet','Traditional sign ruler','Zodiac sign','Element','Pip number','Modality','Sephirah','World','Court subelement','Hebrew letter'):
                     if field in data and data[field] is not None and data[field] != '':
                         kind=('decan planet' if 'Decan' in data else 'major planet') if field=='Direct planet' else field
-                        fields[kind]={'value':data[field],'field':field,'source':'golden_dawn.py','version':'book-t-1912.3'}
-                overlay = {}
-                if tradition == 'Thoth' and name in ('The Emperor','The Star'):
-                    overlay = {'Hebrew letter': 'Tzaddi' if name == 'The Emperor' else 'Heh', 'source': 'Crowley, The Book of Thoth (1944)', 'status': 'separate tradition overlay'}
-                node=dict(thoth_reference=overlay,id=f'{sid}:{qid}:{pos}:{ci}',session=sid,question=qid,question_text=q.get('question',''),related_to=q.get('related_to' if projected else 'parent'),clarifier_question=card.get('question') if ci else None,position=pos,role='clarifier' if ci else 'main',ordinal=ci,card=name,path=path,fields=fields,tradition=tradition,reference=data)
+                        fields[kind]={'value':data[field],'field':field,'source':'golden_dawn.py','version':SYMBOLIC_VERSION}
+                overlay = (thoth_reference(name) or {}) if tradition == 'Thoth' else {}
+                node=dict(thoth_reference=overlay,id=f'{sid}:{qid}:{pos}:{ci}',session=sid,question=qid,question_text=q.get('question',''),related_to=q.get('related_to' if projected else 'parent'),clarifier_question=card.get('question') if ci else None,position=pos,role='clarifier' if ci else 'main',ordinal=ci,card=name,display_name=deck_display_name(name,tradition),orientation=card['orientation'],path=path,fields=fields,tradition=tradition,reference=data)
                 if overlay:
-                    node['fields']['Thoth Hebrew letter']={'value':overlay['Hebrew letter'],'field':'Hebrew letter','source':overlay['source'],'version':'Thoth 1944 overlay'}
+                    node['fields']['Thoth Hebrew letter']={'value':overlay['correspondences']['Hebrew letter'],'field':'Hebrew letter','source':overlay['source']['work'],'version':'Thoth 1944 overlay'}
                 nodes.append(node); group.append(node)
             groups.append(group)
     if tradition=='Thoth': warnings.append('Book T historical layer only; Thoth-specific artwork and court mappings not verified.')
