@@ -37,6 +37,20 @@ def render_structural(payload):
     if edges:
         index=st.selectbox("Inspect connection",range(len(edges)),format_func=lambda i:labels[edges[i]["source"]]+" / "+labels[edges[i]["target"]]+" · "+edges[i]["kind"])
         st.json(edges[index]["evidence"])
+    with st.expander("Comparison matrix"):
+        from collections import Counter
+        counts={}
+        for session in sessions.values():
+            for n in session["nodes"]:
+                key=(session["id"],n["question"])
+                counter=counts.setdefault(key,Counter())
+                for attr, evidence in n["fields"].items():
+                    if field=="All" or attr==field:
+                        counter[attr+": "+str(evidence["value"])]+=1
+        columns={f"{sid[:6]} / Q{q}":c for (sid,q),c in counts.items()}
+        attributes=sorted({a for c in columns.values() for a in c})
+        st.dataframe([{"Attribute":a,**{label:c[a] for label,c in columns.items()}} for a in attributes],hide_index=True)
+        st.caption("Counts of documented attributes per spread; zero means no recorded occurrence.")
     with st.expander("Structural patterns"):
         st.json(result["patterns"])
     st.download_button("Export pattern registry",json.dumps(result,ensure_ascii=False,indent=2),"hermathena-patterns.json","application/json")
