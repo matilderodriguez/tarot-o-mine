@@ -1,5 +1,4 @@
 import json
-import streamlit as st
 from golden_dawn import CORRESPONDENCES
 from hermathena.mercury import load
 from hermathena.pallas import analyze
@@ -23,6 +22,7 @@ def build_relation_graph(nodes, labels, edges):
     return "\n".join(lines)
 
 def render_structural(payload):
+    import streamlit as st
     try:
         current=load(json.dumps(payload),CORRESPONDENCES)
     except (ValueError, KeyError, TypeError) as exc:
