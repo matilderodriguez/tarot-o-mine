@@ -269,6 +269,7 @@ def full_spread(session):
             grip = '<div class="panel-grip" aria-label="Drag column"><span aria-hidden="true">⠿</span></div>'
             groups.append(f'<section class="table-card table-panel" data-card="{pos}"><b>{pos:02}</b>{faces[0]}{grip}{"".join(faces[1:])}</section>')
         heading = spread["question"] or "Spread " + str(spread["id"])
+        grid_style = "grid-template-columns:repeat(5,minmax(0,1fr))!important" if spread["count"] == 5 else ""
         markup = (f'<p>{escape(heading)}</p><p style="font-size:11px">TABLE v5 · HAPTIC EXP · Drag ⠿ to stack panels · tap artwork to enlarge</p><button type="button" class="table-reset">Reset layout</button>'
                 '<style>.spread-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px}'
                 '.spread-overview section{min-width:0;border:1px solid currentColor;padding:5px;text-align:center}'
@@ -282,7 +283,7 @@ def full_spread(session):
                 '.three-card-layout section:nth-child(2) .panel-face:last-of-type{margin-top:30px}'
                 '.three-card-layout section:nth-child(3) .panel-face:last-of-type{margin-top:16px}'
                 '.panel-grip{touch-action:none;cursor:grab;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;margin:0;border:0;border-radius:4px;font-size:10px;letter-spacing:1px;background:transparent}.panel-grip span{font-size:16px;opacity:.65}.table-panel.dragging .panel-grip{background:rgba(128,180,128,.35)}.table-panel{background:var(--background-color,#171410);border-radius:7px;box-shadow:0 3px 8px #0005;align-self:start}.table-panel.dragging{box-shadow:0 12px 24px #0008;will-change:transform}.spread-overview{position:relative;isolation:isolate;overflow:visible}.table-card{position:relative;touch-action:auto;user-select:none;cursor:grab;transition:filter .12s ease; -webkit-touch-callout:none}.table-card img{-webkit-user-drag:none;user-select:none;touch-action:none}.table-card a{touch-action:none;-webkit-touch-callout:none}.table-card.dragging{cursor:grabbing;filter:drop-shadow(0 12px 10px #000a) brightness(1.08);outline:1px solid #c8a56a;outline-offset:2px}'
-                f'</style><div class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else " five-card-layout" if len(spread["cards"]) == 5 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>')
+                f'</style><div style="{grid_style}" class="spread-overview{" three-card-layout" if len(spread["cards"]) == 3 else " five-card-layout" if spread["count"] == 5 else ""}" data-board="{escape(session["id"])}-{spread["id"]}">' + ''.join(groups) + '</div>')
         SPREAD_TABLE(data={'markup': markup}, key=f'spread_table_{session["id"]}_{spread["id"]}')
 
 TABLE_SCRIPT = """
