@@ -9,7 +9,7 @@ class VisualExportTests(unittest.TestCase):
         for n in names:
             self.assertEqual(deck_display_name(n, 'Rider–Waite–Smith'), n)
         self.assertEqual(deck_display_name('5 of Swords', 'Thoth'), '5 of Swords — Defeat')
-        self.assertEqual(deck_display_name('King of Pentacles', 'Thoth'), 'Knight of Disks')
+        self.assertEqual(deck_display_name('King of Pentacles', 'Thoth'), 'Prince of Disks')
 
     def test_projection(self):
         s = quick_reading('Full Deck', 3, 1)
