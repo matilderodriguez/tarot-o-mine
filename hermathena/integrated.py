@@ -47,7 +47,12 @@ def render_structural(payload):
         connection=edges[index]
         st.json(connection["evidence"])
         with st.expander("Source cards"):
-            st.json([n for n in nodes if n["id"] in (connection["source"],connection["target"])])
+            witness_ids={connection["source"],connection["target"]}
+            if connection["kind"]=="adjacent decan analogy":
+                for evidence in connection["evidence"]:
+                    for side in ("left","right"):
+                        witness_ids.update(evidence[side]["cards"])
+            st.json([n for n in nodes if n["id"] in witness_ids])
     with st.expander("Comparison matrix"):
         from collections import Counter
         counts={}
@@ -62,19 +67,12 @@ def render_structural(payload):
         attributes=sorted({a for c in columns.values() for a in c})
         st.dataframe([{"Attribute":a,**{label:c[a] for label,c in columns.items()}} for a in attributes],hide_index=True)
         st.caption("Counts of documented attributes per spread; zero means no recorded occurrence.")
-    with st.expander("Microsystem relationship matrix"):
-        from collections import defaultdict
-        mains=[n for n in nodes if n["role"]=="main"]
-        pairs=defaultdict(set)
-        for pattern in result["patterns"]:
-            pairs[frozenset((pattern["left"],pattern["right"]))].add(pattern["kind"])
-        if mains:
-            st.dataframe([{"Microsystem":labels[a["id"]],**{labels[b["id"]]:("—" if a["id"]==b["id"] else "; ".join(sorted(pairs[frozenset((a["id"],b["id"]))])) or "No detected pattern") for b in mains}} for a in mains],hide_index=True)
-        st.caption("Computed group patterns only; absence of a detected pattern does not imply symbolic incompatibility.")
     with st.expander("Microsystem relation matrix"):
         from collections import defaultdict
         pairs=defaultdict(set)
         for p in result["patterns"]:
+            if p["kind"] == "adjacent decan analogy":
+                continue  # Four-card relation, not a two-microsystem relation.
             pairs[frozenset((p["left"],p["right"]))].add(p["kind"])
         mains=[n for n in nodes if n["role"]=="main"]
         if len(mains)>40:
