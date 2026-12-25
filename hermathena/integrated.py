@@ -24,19 +24,30 @@ def render_structural(payload):
     for session in sessions.values():
         for warning in session["warnings"]: st.caption(warning)
     kinds=sorted({e["kind"] for e in result["edges"]})
-    selected=st.multiselect("Relations",kinds,default=kinds,key="structural_kinds")
+    selected=st.multiselect("Relations",kinds,default=[k for k in kinds if k in ("clarification","reciprocal role exchange")],key="structural_kinds")
     fields=sorted({k for n in nodes for k in n["fields"]})
     field=st.selectbox("Attribute",["All"]+fields,key="structural_field")
     edges=[e for e in result["edges"] if e["kind"] in selected and (field=="All" or isinstance(e["evidence"],list) and any((isinstance(v,dict) and v.get("attribute")==field) or (isinstance(v,(tuple,list)) and v[0]==field) for v in e["evidence"]))]
+    values=sorted({str(n["fields"][field]["value"]) for n in nodes if field in n["fields"]})
+    if field!="All":
+        value=st.selectbox("Attribute value",["All"]+values,key="structural_value")
+        if value!="All":
+            edges=[e for e in edges if any(isinstance(v,dict) and v.get("attribute")==field and (str(v.get("value"))==value or any(isinstance(v.get(side),dict) and str(v[side].get("value"))==value for side in ("left","right"))) for v in e["evidence"])]
+    st.caption(f"{len(edges)} matching connections. The registry retains all computed relations.")
+    if len(edges)>120:
+        st.caption("Graph limited to the first 120 matching connections. Narrow the filters to inspect other connections.")
     ids={n["id"]:f"n{i}" for i,n in enumerate(nodes)}
     lines=["graph G {"]
     for key,label in labels.items(): lines.append(ids[key]+" [label="+json.dumps(label)+"];")
-    for e in edges: lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
+    for e in edges[:120]: lines.append(ids[e["source"]]+" -- "+ids[e["target"]]+" [label="+json.dumps(e["kind"])+"];")
     lines.append("}")
     st.graphviz_chart("\n".join(lines))
     if edges:
         index=st.selectbox("Inspect connection",range(len(edges)),format_func=lambda i:labels[edges[i]["source"]]+" / "+labels[edges[i]["target"]]+" · "+edges[i]["kind"])
-        st.json(edges[index]["evidence"])
+        connection=edges[index]
+        st.json(connection["evidence"])
+        with st.expander("Source cards"):
+            st.json([n for n in nodes if n["id"] in (connection["source"],connection["target"])])
     with st.expander("Comparison matrix"):
         from collections import Counter
         counts={}
